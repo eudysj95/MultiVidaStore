@@ -15,6 +15,9 @@
  *   nombre, descripcion, precio_bs, precio_usd, precio_cashea,
  *   categoria, imagen, stock, activo
  *
+ * "precio_bs" es el precio en USD para el pago en bolívares (referencia),
+ * no el monto real en bolívares. El dueño calcula el monto en Bs al negociar.
+ *
  * La columna "imagen" debe tener el nombre del archivo dentro de --images.
  * Las imágenes se comprimen a WebP (máx 1200px, calidad 80) y se suben
  * al bucket "product-images" de Supabase Storage.
@@ -385,6 +388,9 @@ Opciones:
 Columnas del CSV (aliases en español/inglés):
   nombre, descripcion, precio_bs, precio_usd, precio_cashea,
   categoria, imagen, stock, activo
+
+"precio_bs" es el precio en USD para el pago en bolívares (referencia),
+no el monto real en bolívares.
 
 La columna "imagen" debe tener el nombre del archivo dentro de --images.
 Las imágenes se comprimen a WebP (máx ${MAX_WIDTH}px, calidad ${QUALITY})

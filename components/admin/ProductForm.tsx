@@ -116,7 +116,9 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
     }
 
     if (!form.name.trim() || !form.category_id || form.price_bs === "") {
-      setError("Nombre, categoría y precio en Bs. son obligatorios");
+      setError(
+        "Nombre, categoría y precio en USD para Bolívares son obligatorios"
+      );
       return;
     }
 
@@ -212,12 +214,13 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
             Precios
           </label>
           <p className="text-xs text-gray-500 mb-3">
-            El precio en Bolívares es obligatorio. Los demás son opcionales.
+            El precio en USD para pagar en Bolívares es obligatorio. Dólar y
+            Cashea son opcionales.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-gray-500 mb-1">
-                Bolívares (Bs.) *
+                Pago en Bolívares (USD) *
               </label>
               <input
                 type="number"

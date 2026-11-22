@@ -135,7 +135,7 @@ export default function ProductsPage() {
             <tr>
               <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Producto</th>
               <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Categoría</th>
-              <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase text-right">Bs.</th>
+              <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase text-right">Bolívares (USD)</th>
               <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase text-right">USD</th>
               <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase text-right">Cashea</th>
               <th className="px-6 py-4 text-xs font-semibold text-gray-500 uppercase text-right">Acciones</th>
@@ -170,7 +170,7 @@ export default function ProductsPage() {
                 </td>
                 <td className="px-6 py-4 text-right">
                   <span className="font-medium text-brand-black">
-                    Bs. {Number(product.price_bs).toFixed(2)}
+                    ${Number(product.price_bs).toFixed(2)}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right">

@@ -86,9 +86,15 @@ export default function ProductPage() {
         : product.price_usd != null
           ? Number(product.price_usd)
           : null
-      : product.price_usd != null
-        ? Number(product.price_usd)
-        : null
+      : payment === "bolivares"
+        ? product.price_bs != null
+          ? Number(product.price_bs)
+          : product.price_usd != null
+            ? Number(product.price_usd)
+            : null
+        : product.price_usd != null
+          ? Number(product.price_usd)
+          : null
     : null;
   const priceLabel =
     price != null ? `${symbol} ${price.toFixed(2)}` : "Consultar precio";
