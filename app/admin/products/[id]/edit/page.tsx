@@ -23,7 +23,7 @@ export default function EditProductPage() {
     supabase
       .from("products")
       .select(
-        "id, name, description, category_id, price_bs, price_usd, price_cashea, image_url, stock, is_active"
+        "id, name, description, category_id, price_bs, price_usd, price_cashea, image_url, stock, is_active, is_featured"
       )
       .eq("id", id)
       .single()

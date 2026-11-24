@@ -20,6 +20,7 @@ export interface ProductFormValues {
   image_url: string | null;
   stock: number;
   is_active: boolean;
+  is_featured: boolean;
 }
 
 interface ProductFormProps {
@@ -33,6 +34,8 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [bgProgress, setBgProgress] = useState<string | null>(null);
+  const [removeBg, setRemoveBg] = useState(true);
   const [error, setError] = useState("");
 
   const [form, setForm] = useState({
@@ -45,6 +48,7 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
     image_url: initial?.image_url ?? "",
     stock: initial?.stock != null ? String(initial.stock) : "0",
     is_active: initial?.is_active ?? true,
+    is_featured: initial?.is_featured ?? false,
   });
 
   useEffect(() => {
@@ -72,38 +76,90 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file || !supabase) return;
 
     if (!file.type.startsWith("image/")) {
       setError("El archivo debe ser una imagen (JPG, PNG o WebP)");
+      input.value = "";
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setError("La imagen no puede superar 5MB");
+      input.value = "";
       return;
     }
 
     setUploading(true);
     setError("");
+    setBgProgress(null);
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${crypto.randomUUID()}.${ext}`;
+    try {
+      let blob: Blob = file;
 
-    const { error: uploadError } = await supabase.storage
-      .from("product-images")
-      .upload(path, file, { cacheControl: "3600", upsert: false });
+      if (removeBg) {
+        setBgProgress("Preparando imagen...");
+        const { removeBackground } = await import("@imgly/background-removal");
+        blob = await removeBackground(file, {
+          debug: false,
+          model: "isnet_quint8",
+          output: { format: "image/webp", quality: 0.8 },
+          progress: (key, current, total) => {
+            const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+            if (key.startsWith("fetch:")) {
+              setBgProgress(`Descargando modelo... ${pct}%`);
+            } else if (key === "compute:inference") {
+              setBgProgress("Quitando fondo...");
+            } else if (key === "compute:mask") {
+              setBgProgress("Ajustando bordes...");
+            } else if (key === "compute:encode") {
+              setBgProgress("Generando WebP...");
+            } else {
+              setBgProgress("Preparando imagen...");
+            }
+          },
+        });
+      }
 
-    if (uploadError) {
-      setError("Error al subir la imagen: " + uploadError.message);
+      const contentType = blob.type || "image/jpeg";
+      const ext =
+        contentType === "image/webp"
+          ? "webp"
+          : contentType === "image/png"
+            ? "png"
+            : "jpg";
+      const path = `${crypto.randomUUID()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("product-images")
+        .upload(path, blob, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType,
+        });
+
+      if (uploadError) {
+        setError("Error al subir la imagen: " + uploadError.message);
+        return;
+      }
+
+      const { data } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(path);
+      setForm((prev) => ({ ...prev, image_url: data.publicUrl }));
+    } catch (error) {
+      const detail =
+        error instanceof Error ? error.message : "error desconocido";
+      setError(
+        `No se pudo quitar el fondo (${detail}). Podés desactivar "Quitar fondo automáticamente" y subir la imagen original.`
+      );
+    } finally {
       setUploading(false);
-      return;
+      setBgProgress(null);
+      input.value = "";
     }
-
-    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
-    setForm((prev) => ({ ...prev, image_url: data.publicUrl }));
-    setUploading(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -134,6 +190,7 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
       image_url: form.image_url.trim() || null,
       stock: parseInt(form.stock, 10) || 0,
       is_active: form.is_active,
+      is_featured: form.is_featured,
     };
 
     const result =
@@ -281,7 +338,7 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
               onChange={handleChange}
             />
           </div>
-          <div className="flex items-end pb-2">
+          <div className="flex flex-col gap-3 pt-6">
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -292,6 +349,19 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
               />
               <span className="text-sm font-medium text-gray-700">
                 Producto activo (visible en la tienda)
+              </span>
+            </label>
+
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                name="is_featured"
+                checked={form.is_featured}
+                onChange={handleChange}
+                className="w-4 h-4 accent-brand-blue"
+              />
+              <span className="text-sm font-medium text-gray-700">
+                Destacado (aparece en el carrusel de inicio)
               </span>
             </label>
           </div>
@@ -324,10 +394,29 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
                 className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-blue file:text-white hover:file:bg-brand-blue/90 disabled:opacity-50"
               />
               <p className="text-xs text-gray-500 mt-1">
-                {uploading
-                  ? "Subiendo imagen..."
-                  : "JPG, PNG o WebP. Máximo 5MB. Se sube a Supabase Storage."}
+                {bgProgress
+                  ? bgProgress
+                  : uploading
+                    ? "Subiendo imagen..."
+                    : "JPG, PNG o WebP. Máximo 5MB. Se sube a Supabase Storage."}
               </p>
+
+              <label className="mt-3 flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={removeBg}
+                  onChange={(e) => setRemoveBg(e.target.checked)}
+                  disabled={uploading}
+                  className="mt-0.5 w-4 h-4 accent-brand-blue"
+                />
+                <span className="text-sm text-gray-700">
+                  Quitar fondo automáticamente
+                  <span className="block text-xs text-gray-500">
+                    Se procesa en tu navegador. La primera vez descarga el
+                    modelo (~44 MB); después queda en caché.
+                  </span>
+                </span>
+              </label>
             </div>
           </div>
 

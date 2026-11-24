@@ -13,6 +13,7 @@ interface Product {
   category: { name: string } | null;
   image_url: string | null;
   created_at: string;
+  is_featured: boolean;
 }
 
 const PAGE_SIZE = 50;
@@ -41,7 +42,7 @@ export default function ProductsPage() {
       const { data, error, count } = await supabase
         .from("products")
         .select(
-          "id, name, price_bs, price_usd, price_cashea, image_url, created_at, category:categories(name)",
+          "id, name, price_bs, price_usd, price_cashea, image_url, created_at, is_featured, category:categories(name)",
           { count: "exact" }
         )
         .order("created_at", { ascending: false })
@@ -158,7 +159,18 @@ export default function ProductsPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-medium text-brand-black">{product.name}</p>
+                      <p className="font-medium text-brand-black">
+                        {product.name}
+                        {product.is_featured && (
+                          <span
+                            className="ml-2 text-amber-500"
+                            title="Producto destacado"
+                            aria-label="Producto destacado"
+                          >
+                            ★
+                          </span>
+                        )}
+                      </p>
                       <p className="text-xs text-gray-500">#{product.id.slice(0, 8)}</p>
                     </div>
                   </div>

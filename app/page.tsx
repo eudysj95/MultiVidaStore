@@ -6,6 +6,7 @@ import Link from "next/link";
 import BrandSwitch from "@/components/BrandSwitch";
 import HeroBanner from "@/components/HeroBanner";
 import CategoryCard from "@/components/CategoryCard";
+import FeaturedCarousel from "@/components/FeaturedCarousel";
 import ProductCard, { type Currency } from "@/components/ProductCard";
 import { createClient } from "@/lib/supabase";
 
@@ -23,6 +24,7 @@ interface DbProduct {
   price_cashea: number | null;
   image_url: string | null;
   category: { name: string } | null;
+  is_featured?: boolean;
 }
 
 export default function Home() {
@@ -32,7 +34,8 @@ export default function Home() {
   const supabase = createClient();
 
   const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<DbProduct[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<DbProduct[]>([]);
+  const [popularProducts, setPopularProducts] = useState<DbProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,21 +45,41 @@ export default function Home() {
     }
 
     const fetchData = async () => {
-      const [catRes, prodRes] = await Promise.all([
+      const [catRes, featuredRes, popularRes] = await Promise.all([
         supabase
           .from("categories")
           .select("id, name, icon_url")
           .order("name", { ascending: true }),
         supabase
           .from("products")
-          .select("id, name, price_bs, price_usd, price_cashea, image_url, category:categories(name)")
+          .select(
+            "id, name, price_bs, price_usd, price_cashea, image_url, is_featured, category:categories(name)"
+          )
+          .eq("is_active", true)
+          .eq("is_featured", true)
+          .order("created_at", { ascending: false })
+          .limit(8),
+        supabase
+          .from("products")
+          .select(
+            "id, name, price_bs, price_usd, price_cashea, image_url, category:categories(name)"
+          )
           .eq("is_active", true)
           .order("created_at", { ascending: false })
-          .limit(4),
+          .limit(12),
       ]);
 
       if (catRes.data) setCategories(catRes.data);
-      if (prodRes.data) setProducts(prodRes.data as unknown as DbProduct[]);
+
+      const featured = (featuredRes.data as unknown as DbProduct[]) || [];
+      setFeaturedProducts(featured);
+
+      const featuredIds = new Set(featured.map((product) => product.id));
+      const popular = ((popularRes.data as unknown as DbProduct[]) || [])
+        .filter((product) => !featuredIds.has(product.id))
+        .slice(0, 4);
+      setPopularProducts(popular);
+
       setLoading(false);
     };
 
@@ -119,7 +142,21 @@ export default function Home() {
         </div>
       </section>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <main className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {!loading && featuredProducts.length > 0 && (
+          <div className="mb-12">
+            <FeaturedCarousel
+              products={featuredProducts.map((product) => ({
+                id: product.id,
+                name: product.name,
+                image:
+                  product.image_url || "/images/categories/cafeteras.png",
+                href: `/producto/${product.id}`,
+              }))}
+            />
+          </div>
+        )}
+
         <section className="rounded-3xl bg-brand-bg p-4 sm:p-6">
           <h2 className="text-2xl font-bold text-brand-black mb-6">Categorías</h2>
           {loading ? (
@@ -151,21 +188,21 @@ export default function Home() {
           )}
         </section>
 
-        <section className="mt-16">
-          <div className="flex items-center justify-between gap-4 mb-6">
-            <h2 className="text-2xl font-bold text-brand-black">Productos populares</h2>
-            <Link
-              href="/buscar"
-              className="shrink-0 px-4 py-2 rounded-lg border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
-            >
-              Ver todos los productos →
-            </Link>
-          </div>
-          {loading ? (
-            <div className="text-center text-gray-500 py-8">Cargando productos...</div>
-          ) : products.length > 0 ? (
+        {popularProducts.length > 0 && (
+          <section className="mt-16">
+            <div className="flex items-center justify-between gap-4 mb-6">
+              <h2 className="text-2xl font-bold text-brand-black">
+                Productos populares
+              </h2>
+              <Link
+                href="/buscar"
+                className="shrink-0 px-4 py-2 rounded-lg border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
+              >
+                Ver todos los productos →
+              </Link>
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {products.map((product) => (
+              {popularProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   id={product.id}
@@ -177,10 +214,8 @@ export default function Home() {
                 />
               ))}
             </div>
-          ) : (
-            <div className="text-center text-gray-500 py-8">No hay productos todavía.</div>
-          )}
-        </section>
+          </section>
+        )}
       </main>
     </div>
   );
