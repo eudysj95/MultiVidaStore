@@ -49,8 +49,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/logo.png",
-        width: 727,
-        height: 343,
+        width: 669,
+        height: 373,
         alt: "MultiVida Store",
       },
     ],

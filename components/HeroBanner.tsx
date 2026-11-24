@@ -7,8 +7,8 @@ export default function HeroBanner() {
         src="/images/logo.png"
         alt="MultiVida Store"
         className="w-full h-auto object-contain rounded-2xl"
-        width={727}
-        height={343}
+        width={669}
+        height={373}
         loading="eager"
         priority
       />
