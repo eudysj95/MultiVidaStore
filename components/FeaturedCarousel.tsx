@@ -140,7 +140,7 @@ export default function FeaturedCarousel({
           <Link
             key={product.id}
             href={product.href}
-            className="group snap-start shrink-0 w-[75%] sm:w-[45%] lg:w-[23%]"
+            className="group snap-start shrink-0 w-full sm:w-[calc((100%_-_1rem)/2)] lg:w-[calc((100%_-_3rem)/4)]"
           >
             <div className="relative aspect-square overflow-hidden">
               <div className="absolute inset-4">
@@ -148,7 +148,7 @@ export default function FeaturedCarousel({
                   src={product.image}
                   alt={product.name}
                   fill
-                  sizes="(max-width: 640px) 75vw, (max-width: 1024px) 45vw, 23vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
