@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -49,8 +48,7 @@ function SearchForm({ className = "" }: { className?: string }) {
 }
 
 export default function SiteHeader() {
-  const { count } = useCart();
-  const [cartOpen, setCartOpen] = useState(false);
+  const { count, isOpen, openCart, closeCart } = useCart();
 
   return (
     <>
@@ -75,7 +73,7 @@ export default function SiteHeader() {
 
           <div className="ml-auto sm:ml-0 flex items-center gap-2">
             <button
-              onClick={() => setCartOpen(true)}
+              onClick={openCart}
               className="relative p-2 text-brand-black hover:text-brand-blue transition-colors"
               aria-label={`Carrito (${count})`}
             >
@@ -87,10 +85,8 @@ export default function SiteHeader() {
                 />
               </svg>
               {count > 0 && (
-                <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center">
-                  <span className="block h-3 w-3 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">
-                    {count}
-                  </span>
+                <span className="absolute -top-0.5 -right-0.5 flex min-w-[16px] h-4 px-0.5 items-center justify-center rounded-full bg-red-600 text-white text-[10px] font-bold leading-none">
+                  {count}
                 </span>
               )}
             </button>
@@ -101,7 +97,7 @@ export default function SiteHeader() {
         <SearchForm className="px-4 pb-3 sm:hidden" />
       </header>
 
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <CartDrawer open={isOpen} onClose={closeCart} />
     </>
   );
 }

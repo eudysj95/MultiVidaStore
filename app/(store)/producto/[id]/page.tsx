@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { useCart } from "@/components/CartProvider";
+import { productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
 
 type Currency = "bolivares" | "dolar" | "cashea";
@@ -140,6 +141,7 @@ export default function ProductPage() {
       id: product.id,
       name: product.name,
       price,
+      prices: productPrices(product),
       currency: payment,
       image: imageSrc,
       href: `/producto/${product.id}`,

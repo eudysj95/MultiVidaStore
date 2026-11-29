@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ProductCard, { type Currency } from "@/components/ProductCard";
 import { usePaymentMethod } from "@/components/PaymentProvider";
+import { productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
 
 interface DbProduct {
@@ -140,6 +141,7 @@ export default function SearchPage() {
                   id={product.id}
                   name={product.name}
                   price={getPrice(product)}
+                  prices={productPrices(product)}
                   image={product.image_url || "/images/categories/cafeteras.png"}
                   currency={payment as Currency}
                   href={`/producto/${product.id}`}

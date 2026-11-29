@@ -1,12 +1,45 @@
+import type { PaymentMethod } from "@/lib/payment";
+
+export type ProductPrices = {
+  bolivares: number | null;
+  dolar: number | null;
+  cashea: number | null;
+};
+
 export type CartItem = {
   id: string;
   name: string;
   price: number;
-  currency: "bolivares" | "dolar" | "cashea";
+  prices?: ProductPrices;
+  currency: PaymentMethod;
   image: string;
   href: string;
   quantity: number;
 };
+
+export function priceForMethod(
+  item: CartItem,
+  method: PaymentMethod
+): number | null {
+  if (item.prices) {
+    if (method === "cashea") return item.prices.cashea ?? item.prices.dolar;
+    if (method === "bolivares") return item.prices.bolivares ?? item.prices.dolar;
+    return item.prices.dolar;
+  }
+  return item.price;
+}
+
+export function productPrices(product: {
+  price_bs: number;
+  price_usd: number | null;
+  price_cashea: number | null;
+}): ProductPrices {
+  return {
+    bolivares: product.price_bs != null ? Number(product.price_bs) : null,
+    dolar: product.price_usd != null ? Number(product.price_usd) : null,
+    cashea: product.price_cashea != null ? Number(product.price_cashea) : null,
+  };
+}
 
 const STORAGE_KEY = "multividastore:cart";
 
@@ -63,8 +96,11 @@ export function clearCart(): CartItem[] {
   return [];
 }
 
-export function cartTotal(items: CartItem[]): number {
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+export function cartTotal(items: CartItem[], method: PaymentMethod): number {
+  return items.reduce((sum, item) => {
+    const price = priceForMethod(item, method);
+    return price != null ? sum + price * item.quantity : sum;
+  }, 0);
 }
 
 export function cartCount(items: CartItem[]): number {

@@ -12,6 +12,7 @@ import {
   removeFromCart,
   saveCart,
 } from "@/lib/cart";
+import { usePaymentMethod } from "@/components/PaymentProvider";
 
 const CartContext = createContext<{
   items: CartItem[];
@@ -21,6 +22,9 @@ const CartContext = createContext<{
   clear: () => void;
   count: number;
   total: number;
+  isOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
 } | null>(null);
 
 export function useCart() {
@@ -33,6 +37,8 @@ export function useCart() {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const { paymentMethod } = usePaymentMethod();
 
   useEffect(() => {
     setItems(loadCart());
@@ -43,9 +49,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     saveCart(next);
   }, []);
 
+  const openCart = useCallback(() => setIsOpen(true), []);
+  const closeCart = useCallback(() => setIsOpen(false), []);
+
   const add = useCallback(
     (product: Omit<CartItem, "quantity">) => {
       persist(addToCart(items, product));
+      setIsOpen(true);
     },
     [items, persist]
   );
@@ -77,7 +87,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         changeQuantity: changeQty,
         clear,
         count: cartCount(items),
-        total: cartTotal(items),
+        total: cartTotal(items, paymentMethod),
+        isOpen,
+        openCart,
+        closeCart,
       }}
     >
       {children}

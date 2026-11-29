@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
-import type { CartItem } from "@/lib/cart";
-import { cartTotal } from "@/lib/cart";
+import { usePaymentMethod } from "@/components/PaymentProvider";
+import { priceForMethod } from "@/lib/cart";
 
 // ⚠️ Reemplazá este número por el WhatsApp real del dueño
 const WHATSAPP_NUMBER = "584246187569";
@@ -23,24 +22,29 @@ export default function CartDrawer({
   onClose: () => void;
 }) {
   const { items, remove, changeQuantity, clear, count, total } = useCart();
+  const { paymentMethod } = usePaymentMethod();
 
   const buildMessage = () => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const symbol = CURRENCY_SYMBOLS[paymentMethod] ?? "USD";
     const lines = [
       "Hola, me interesa comprar los siguientes productos:",
       "",
     ];
 
     items.forEach((item, index) => {
-      const symbol = CURRENCY_SYMBOLS[item.currency] ?? "USD";
-      const subtotal = (item.price * item.quantity).toFixed(2);
+      const price = priceForMethod(item, paymentMethod);
+      const subtotal = price != null ? price * item.quantity : null;
       lines.push(
-        `${index + 1}. ${item.name} × ${item.quantity} — ${symbol} ${subtotal}`
+        `${index + 1}. ${item.name} × ${item.quantity}${
+          subtotal != null ? ` — ${symbol} ${subtotal.toFixed(2)}` : ""
+        }`
       );
-      lines.push(`   ${item.href}`);
+      lines.push(`   ${origin}${item.href}`);
     });
 
     lines.push("");
-    lines.push(`Total: ${cartTotal(items).toFixed(2)} USD`);
+    lines.push(`Total: ${total.toFixed(2)} USD`);
     lines.push("");
     lines.push("¿Podés confirmar disponibilidad y cómo pagar? Gracias.");
 
@@ -100,12 +104,18 @@ export default function CartDrawer({
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <Link href={item.href} className="text-brand-black font-medium text-sm line-clamp-2 hover:underline">
+                    <Link
+                      href={item.href}
+                      onClick={onClose}
+                      className="text-brand-black font-medium text-sm line-clamp-2 hover:underline"
+                    >
                       {item.name}
                     </Link>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-brand-blue text-sm font-semibold">
-                        {CURRENCY_SYMBOLS[item.currency]} {item.price.toFixed(2)}
+                        {CURRENCY_SYMBOLS[paymentMethod] ?? "USD"}{" "}
+                        {priceForMethod(item, paymentMethod)?.toFixed(2) ??
+                          "—"}
                       </span>
                       <div className="flex items-center gap-1 text-sm text-gray-600">
                         <button
@@ -140,13 +150,16 @@ export default function CartDrawer({
             <div className="border-t border-gray-100 pt-4">
               <div className="flex justify-between text-lg font-bold text-brand-black mb-2">
                 <span>Total</span>
-                <span>{CURRENCY_SYMBOLS[items[0]?.currency ?? "bolivares"]} {total.toFixed(2)}</span>
+                <span>
+                  {CURRENCY_SYMBOLS[paymentMethod] ?? "USD"} {total.toFixed(2)}
+                </span>
               </div>
 
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={onClose}
                 className="block w-full py-3 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-xl hover:bg-brand-accent-green/90 transition-colors"
               >
                 Enviar carrito por WhatsApp

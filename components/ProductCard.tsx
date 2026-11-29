@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useCart } from "@/components/CartProvider";
-import type { CartItem } from "@/lib/cart";
+import type { ProductPrices } from "@/lib/cart";
 
 type Currency = "bolivares" | "dolar" | "cashea";
 
@@ -25,6 +25,7 @@ interface ProductCardProps {
   image: string;
   href?: string;
   currency?: Currency;
+  prices?: ProductPrices | null;
 }
 
 export default function ProductCard({
@@ -35,6 +36,7 @@ export default function ProductCard({
   image,
   href,
   currency: currencyProp,
+  prices,
 }: ProductCardProps) {
   const searchParams = useSearchParams();
   const currency = (currencyProp ||
@@ -74,6 +76,7 @@ export default function ProductCard({
       id,
       name,
       price,
+      prices: prices ?? undefined,
       currency,
       image: imageSrc,
       href: productHref,
