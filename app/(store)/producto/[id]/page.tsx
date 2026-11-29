@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { useCart } from "@/components/CartProvider";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import ProductCard from "@/components/ProductCard";
 import { productPrices, type ProductPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
@@ -154,18 +155,28 @@ export default function ProductPage() {
     : "";
   const whatsappUrl = whatsappLink(message);
 
-  const backHref = product?.category
-    ? `/categoria/${product.category.id}`
-    : "/";
-  const backLabel = product?.category
-    ? `← Volver a ${product.category.name}`
-    : "← Volver al inicio";
-
   const canAddToCart =
     product != null &&
     product.is_active &&
     product.stock > 0 &&
     price != null;
+
+  const breadcrumbItems = [
+    { label: "Inicio", href: "/" },
+    ...(product?.category
+      ? [
+          {
+            label: product.category.name,
+            href: `/categoria/${product.category.id}`,
+          },
+        ]
+      : []),
+    ...(product
+      ? [{ label: product.name }]
+      : loading
+        ? [{ label: "Cargando..." }]
+        : []),
+  ];
 
   const handleAddToCart = () => {
     if (!product || price == null) return;
@@ -183,12 +194,7 @@ export default function ProductPage() {
   return (
     <div className="min-h-screen bg-brand-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-2">
-        <Link
-          href={backHref}
-          className="text-sm font-medium text-brand-blue hover:text-brand-blue/80 transition-colors"
-        >
-          {backLabel}
-        </Link>
+        <Breadcrumbs items={breadcrumbItems} />
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import ProductCard, { type Currency } from "@/components/ProductCard";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { productPrice, productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
@@ -98,12 +98,14 @@ export default function CategoryPage() {
   return (
     <div className="min-h-screen bg-brand-bg">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-2">
-        <Link
-          href="/"
-          className="text-sm font-medium text-brand-blue hover:text-brand-blue/80 transition-colors"
-        >
-          ← Volver al inicio
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Inicio", href: "/" },
+            {
+              label: loading ? "Cargando..." : category?.name || "Categoría",
+            },
+          ]}
+        />
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
