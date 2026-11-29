@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { useCart } from "@/components/CartProvider";
-import { productPrices } from "@/lib/cart";
+import ProductCard from "@/components/ProductCard";
+import { productPrices, type ProductPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -17,6 +18,29 @@ const CURRENCY_SYMBOLS: Record<Currency, string> = {
   dolar: "USD",
   cashea: "USD",
 };
+
+const PRICE_METHODS: { key: Currency; label: string }[] = [
+  { key: "bolivares", label: "Bolívares" },
+  { key: "dolar", label: "Dólar" },
+  { key: "cashea", label: "Cashea" },
+];
+
+function priceRows(prices: ProductPrices): {
+  key: Currency;
+  label: string;
+  value: number | null;
+}[] {
+  return PRICE_METHODS.map(({ key, label }) => ({
+    key,
+    label,
+    value:
+      key === "bolivares"
+        ? prices.bolivares ?? prices.dolar
+        : key === "cashea"
+          ? prices.cashea ?? prices.dolar
+          : prices.dolar,
+  }));
+}
 
 interface Product {
   id: string;
@@ -31,6 +55,15 @@ interface Product {
   category: { id: string; name: string } | null;
 }
 
+interface RelatedProduct {
+  id: string;
+  name: string;
+  price_bs: number;
+  price_usd: number | null;
+  price_cashea: number | null;
+  image_url: string | null;
+}
+
 export default function ProductPage() {
   const params = useParams();
   const productId = params.id as string;
@@ -41,6 +74,7 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [related, setRelated] = useState<RelatedProduct[]>([]);
 
   useEffect(() => {
     if (!supabase || !productId) {
@@ -74,32 +108,30 @@ export default function ProductPage() {
         : raw.category;
 
       setProduct({ ...raw, category });
+      setRelated([]);
       setLoading(false);
+
+      if (category?.id) {
+        const { data: relatedData } = await supabase
+          .from("products")
+          .select("id, name, price_bs, price_usd, price_cashea, image_url")
+          .eq("is_active", true)
+          .eq("category_id", category.id)
+          .neq("id", productId)
+          .order("created_at", { ascending: false })
+          .limit(4);
+
+        setRelated((relatedData as RelatedProduct[] | null) ?? []);
+      }
     };
 
     fetchProduct();
   }, [supabase, productId]);
 
+  const prices = product ? productPrices(product) : null;
+  const rows = prices ? priceRows(prices) : [];
+  const price = rows.find((row) => row.key === payment)?.value ?? null;
   const symbol = CURRENCY_SYMBOLS[payment] ?? "USD";
-  const price = product
-    ? payment === "cashea"
-      ? product.price_cashea != null
-        ? Number(product.price_cashea)
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null
-      : payment === "bolivares"
-        ? product.price_bs != null
-          ? Number(product.price_bs)
-          : product.price_usd != null
-            ? Number(product.price_usd)
-            : null
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null
-    : null;
-  const priceLabel =
-    price != null ? `${symbol} ${price.toFixed(2)}` : "Consultar precio";
 
   const imageSrc =
     product?.image_url &&
@@ -172,6 +204,7 @@ export default function ProductPage() {
             Producto no encontrado.
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="relative aspect-square bg-brand-bg rounded-2xl overflow-hidden border border-brand-blue/20 shadow-sm">
               <div className="absolute inset-0 flex items-center justify-center">
@@ -207,11 +240,27 @@ export default function ProductPage() {
                   Detalles
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div className="flex flex-col">
-                    <span className="text-gray-500">Precio</span>
-                    <span className="font-medium text-brand-black">
-                      {priceLabel}
-                    </span>
+                  <div className="flex flex-col sm:col-span-2">
+                    <span className="text-gray-500">Precios</span>
+                    <div className="mt-1 flex flex-col gap-1.5">
+                      {rows.map((row) => (
+                        <div
+                          key={row.key}
+                          className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${
+                            row.key === payment
+                              ? "bg-brand-blue/10 font-medium text-brand-blue"
+                              : "bg-gray-50 text-brand-black"
+                          }`}
+                        >
+                          <span>{row.label}</span>
+                          <span>
+                            {row.value != null
+                              ? `USD ${row.value.toFixed(2)}`
+                              : "Consultar"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-gray-500">Estado</span>
@@ -255,6 +304,37 @@ export default function ProductPage() {
               </div>
             </div>
           </div>
+
+          {related.length > 0 && (
+            <section className="mt-12">
+              <h2 className="text-xl font-bold text-brand-black mb-6">
+                También te puede interesar
+              </h2>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {related.map((item) => {
+                  const itemPrices = productPrices(item);
+                  const itemPrice =
+                    priceRows(itemPrices).find((row) => row.key === payment)
+                      ?.value ?? null;
+                  return (
+                    <ProductCard
+                      key={item.id}
+                      id={item.id}
+                      name={item.name}
+                      price={itemPrice}
+                      prices={itemPrices}
+                      image={
+                        item.image_url || "/images/categories/cafeteras.png"
+                      }
+                      currency={payment}
+                      href={`/producto/${item.id}`}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
+          </>
         )}
       </main>
     </div>
