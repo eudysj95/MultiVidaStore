@@ -8,6 +8,7 @@ import { usePaymentMethod } from "@/components/PaymentProvider";
 import { useCart } from "@/components/CartProvider";
 import { productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
+import { whatsappLink } from "@/lib/whatsapp";
 
 type Currency = "bolivares" | "dolar" | "cashea";
 
@@ -107,8 +108,6 @@ export default function ProductPage() {
       ? product.image_url
       : "/images/categories/cafeteras.png";
 
-  // ⚠️ Reemplazá este número por el WhatsApp real del dueño
-  const whatsappNumber = "584246187569";
   const [productLink, setProductLink] = useState("");
 
   useEffect(() => {
@@ -120,7 +119,7 @@ export default function ProductPage() {
       ? `Hola, me interesa el producto "${product.name}" a ${symbol} ${price.toFixed(2)}.${product.description ? " " + product.description : ""} Link: ${productLink}`
       : `Hola, me interesa el producto "${product.name}". Link: ${productLink}`
     : "";
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = whatsappLink(message);
 
   const backHref = product?.category
     ? `/categoria/${product.category.id}`

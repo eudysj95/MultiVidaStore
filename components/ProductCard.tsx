@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useCart } from "@/components/CartProvider";
 import type { ProductPrices } from "@/lib/cart";
+import { whatsappLink } from "@/lib/whatsapp";
 
 type Currency = "bolivares" | "dolar" | "cashea";
 
@@ -49,8 +50,6 @@ export default function ProductCard({
       ? image
       : "/images/categories/cafeteras.png";
 
-  // ⚠️ Reemplazá este número por el WhatsApp real del dueño
-  const whatsappNumber = "584246187569";
   const [productLink, setProductLink] = useState("");
 
   // Solo en el cliente, capturamos la URL actual para el mensaje de WhatsApp
@@ -65,7 +64,7 @@ export default function ProductCard({
     price != null
       ? `Hola, me interesa el producto "${name}" a ${symbol} ${price.toFixed(2)}. Link: ${productLink}`
       : `Hola, me interesa el producto "${name}". Link: ${productLink}`;
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = whatsappLink(message);
 
   const { add } = useCart();
   const productHref = href || `/producto/${id}`;

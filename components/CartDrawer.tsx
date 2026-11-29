@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { priceForMethod } from "@/lib/cart";
-
-// ⚠️ Reemplazá este número por el WhatsApp real del dueño
-const WHATSAPP_NUMBER = "584246187569";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   bolivares: "USD",
@@ -51,7 +49,7 @@ export default function CartDrawer({
     return lines.join("\n");
   };
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
+  const whatsappUrl = whatsappLink(buildMessage());
 
   if (!open) return null;
 
