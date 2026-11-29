@@ -62,6 +62,7 @@ interface RelatedProduct {
   price_usd: number | null;
   price_cashea: number | null;
   image_url: string | null;
+  stock: number;
 }
 
 export default function ProductPage() {
@@ -114,7 +115,7 @@ export default function ProductPage() {
       if (category?.id) {
         const { data: relatedData } = await supabase
           .from("products")
-          .select("id, name, price_bs, price_usd, price_cashea, image_url")
+          .select("id, name, price_bs, price_usd, price_cashea, image_url, stock")
           .eq("is_active", true)
           .eq("category_id", category.id)
           .neq("id", productId)
@@ -328,6 +329,7 @@ export default function ProductPage() {
                       }
                       currency={payment}
                       href={`/producto/${item.id}`}
+                      stock={item.stock}
                     />
                   );
                 })}

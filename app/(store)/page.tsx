@@ -23,6 +23,7 @@ interface DbProduct {
   price_usd: number | null;
   price_cashea: number | null;
   image_url: string | null;
+  stock: number;
   category: { name: string } | null;
   is_featured?: boolean;
 }
@@ -51,7 +52,7 @@ export default function Home() {
         supabase
           .from("products")
           .select(
-            "id, name, price_bs, price_usd, price_cashea, image_url, is_featured, category:categories(name)"
+            "id, name, price_bs, price_usd, price_cashea, image_url, stock, is_featured, category:categories(name)"
           )
           .eq("is_active", true)
           .eq("is_featured", true)
@@ -60,7 +61,7 @@ export default function Home() {
         supabase
           .from("products")
           .select(
-            "id, name, price_bs, price_usd, price_cashea, image_url, category:categories(name)"
+            "id, name, price_bs, price_usd, price_cashea, image_url, stock, category:categories(name)"
           )
           .eq("is_active", true)
           .order("created_at", { ascending: false })
@@ -180,6 +181,7 @@ export default function Home() {
                   image={product.image_url || "/images/categories/cafeteras.png"}
                   currency={payment as Currency}
                   href={`/producto/${product.id}`}
+                  stock={product.stock}
                 />
               ))}
             </div>

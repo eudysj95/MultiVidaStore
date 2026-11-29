@@ -20,6 +20,7 @@ interface DbProduct {
   price_usd: number | null;
   price_cashea: number | null;
   image_url: string | null;
+  stock: number;
 }
 
 const PAGE_SIZE = 24;
@@ -56,7 +57,7 @@ export default function CategoryPage() {
         supabase.from("categories").select("id, name").eq("id", categoryId).single(),
         supabase
           .from("products")
-          .select("id, name, price_bs, price_usd, price_cashea, image_url", {
+          .select("id, name, price_bs, price_usd, price_cashea, image_url, stock", {
             count: "exact",
           })
           .eq("category_id", categoryId)
@@ -145,6 +146,7 @@ export default function CategoryPage() {
                   image={product.image_url || "/images/categories/cafeteras.png"}
                   currency={payment as Currency}
                   href={`/producto/${product.id}`}
+                  stock={product.stock}
                 />
               ))}
             </div>

@@ -15,6 +15,7 @@ interface DbProduct {
   price_usd: number | null;
   price_cashea: number | null;
   image_url: string | null;
+  stock: number;
   category: { name: string } | null;
 }
 
@@ -88,7 +89,7 @@ export default function SearchPage() {
       let request = supabase
         .from("products")
         .select(
-          "id, name, price_bs, price_usd, price_cashea, image_url, category:categories(name)",
+          "id, name, price_bs, price_usd, price_cashea, image_url, stock, category:categories(name)",
           { count: "exact" }
         )
         .eq("is_active", true);
@@ -260,6 +261,7 @@ export default function SearchPage() {
                     image={product.image_url || "/images/categories/cafeteras.png"}
                     currency={payment as Currency}
                     href={`/producto/${product.id}`}
+                    stock={product.stock}
                   />
                 ))}
               </div>

@@ -27,6 +27,7 @@ interface ProductCardProps {
   href?: string;
   currency?: Currency;
   prices?: ProductPrices | null;
+  stock?: number | null;
 }
 
 export default function ProductCard({
@@ -38,36 +39,39 @@ export default function ProductCard({
   href,
   currency: currencyProp,
   prices,
+  stock,
 }: ProductCardProps) {
   const searchParams = useSearchParams();
   const currency = (currencyProp ||
     (searchParams.get("payment") as Currency) ||
     "bolivares") as Currency;
   const symbol = CURRENCY_SYMBOLS[currency] ?? "USD";
+  const soldOut = stock === 0;
 
   const imageSrc =
     image && (image.startsWith("https://") || image.startsWith("/"))
       ? image
       : "/images/categories/cafeteras.png";
 
-  const [productLink, setProductLink] = useState("");
+  const { add } = useCart();
+  const productHref = href || `/producto/${id}`;
 
-  // Solo en el cliente, capturamos la URL actual para el mensaje de WhatsApp
+  const [origin, setOrigin] = useState("");
+
+  // Solo en el cliente, capturamos el origen para armar el link absoluto
   useEffect(() => {
-    setProductLink(window.location.href);
+    setOrigin(window.location.origin);
   }, []);
 
   const priceLabel =
     price != null ? `${symbol} ${price.toFixed(2)}` : "Consultar precio";
 
+  const productUrl = `${origin}${productHref}`;
   const message =
     price != null
-      ? `Hola, me interesa el producto "${name}" a ${symbol} ${price.toFixed(2)}. Link: ${productLink}`
-      : `Hola, me interesa el producto "${name}". Link: ${productLink}`;
+      ? `Hola, me interesa el producto "${name}" a ${symbol} ${price.toFixed(2)}. Link: ${productUrl}`
+      : `Hola, me interesa el producto "${name}". Link: ${productUrl}`;
   const whatsappUrl = whatsappLink(message);
-
-  const { add } = useCart();
-  const productHref = href || `/producto/${id}`;
 
   const handleAddToCart = () => {
     if (price == null) return;
@@ -96,6 +100,11 @@ export default function ProductCard({
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               />
             </div>
+            {soldOut && (
+              <span className="absolute top-2 left-2 bg-brand-accent-red text-white text-xs font-bold px-2 py-1 rounded-md">
+                Agotado
+              </span>
+            )}
             {oldPrice && price != null && (
               <span className="absolute top-2 right-2 bg-brand-black text-white text-xs font-bold px-2 py-1 rounded-md">
                 -{Math.round(((oldPrice - price) / oldPrice) * 100)}%
@@ -119,15 +128,24 @@ export default function ProductCard({
           </div>
         </Link>
         <div className="p-4 pt-0 space-y-2">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block w-full py-2 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
-          >
-            Consultar por WhatsApp
-          </a>
-          {price != null && (
+          {soldOut ? (
+            <span
+              aria-disabled="true"
+              className="block w-full py-2 px-4 bg-gray-200 text-gray-500 text-center text-sm font-medium rounded-lg cursor-not-allowed"
+            >
+              Sin stock
+            </span>
+          ) : (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full py-2 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
+            >
+              Consultar por WhatsApp
+            </a>
+          )}
+          {price != null && !soldOut && (
             <button
               onClick={handleAddToCart}
               className="block w-full py-2 px-4 border border-brand-blue/20 text-brand-blue text-center text-sm font-medium rounded-lg hover:bg-brand-blue/5 transition-colors"
