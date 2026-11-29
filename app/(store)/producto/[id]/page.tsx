@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePaymentMethod } from "@/components/PaymentProvider";
+import { useCart } from "@/components/CartProvider";
 import { createClient } from "@/lib/supabase";
 
 type Currency = "bolivares" | "dolar" | "cashea";
@@ -33,6 +34,7 @@ export default function ProductPage() {
   const productId = params.id as string;
   const payment = usePaymentMethod().paymentMethod as Currency;
   const supabase = createClient();
+  const { add } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -114,7 +116,7 @@ export default function ProductPage() {
 
   const message = product
     ? price != null
-      ? `Hola, me interesa el producto "${product.name}" a ${symbol} ${price.toFixed(2)}. Link: ${productLink}`
+      ? `Hola, me interesa el producto "${product.name}" a ${symbol} ${price.toFixed(2)}.${product.description ? " " + product.description : ""} Link: ${productLink}`
       : `Hola, me interesa el producto "${product.name}". Link: ${productLink}`
     : "";
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -125,6 +127,24 @@ export default function ProductPage() {
   const backLabel = product?.category
     ? `← Volver a ${product.category.name}`
     : "← Volver al inicio";
+
+  const canAddToCart =
+    product != null &&
+    product.is_active &&
+    product.stock > 0 &&
+    price != null;
+
+  const handleAddToCart = () => {
+    if (!product || price == null) return;
+    add({
+      id: product.id,
+      name: product.name,
+      price,
+      currency: payment,
+      image: imageSrc,
+      href: `/producto/${product.id}`,
+    });
+  };
 
   return (
     <div className="min-h-screen bg-brand-bg">
@@ -152,14 +172,14 @@ export default function ProductPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="relative aspect-square bg-brand-bg rounded-2xl overflow-hidden border border-brand-blue/20">
-              <div className="absolute inset-6">
+            <div className="relative aspect-square bg-brand-bg rounded-2xl overflow-hidden border border-brand-blue/20 shadow-sm">
+              <div className="absolute inset-0 flex items-center justify-center">
                 <Image
                   src={imageSrc}
                   alt={product.name}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-contain"
+                  className="object-contain max-h-[80vh] mx-auto"
                 />
               </div>
             </div>
@@ -180,34 +200,58 @@ export default function ProductPage() {
                 {product.description || "Sin descripción."}
               </p>
 
-              <div className="mt-6">
-                <p className="text-3xl font-bold text-brand-blue">{priceLabel}</p>
+              {/* Ficha técnica básica */}
+              <div className="mt-8 border-t border-gray-100 pt-6">
+                <h3 className="text-sm font-semibold text-brand-black mb-4">
+                  Detalles
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                  <div className="flex flex-col">
+                    <span className="text-gray-500">Precio</span>
+                    <span className="font-medium text-brand-black">
+                      {priceLabel}
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-gray-500">Estado</span>
+                    <span className={!product.is_active ? "text-red-600 font-medium" : "text-green-600 font-medium"}>
+                      {product.is_active ? "Disponible" : "No disponible"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-gray-500">Stock</span>
+                    <span className="font-medium text-brand-black">
+                      {product.stock} unidad(es)
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-gray-500">Categoría</span>
+                    <span className="font-medium text-brand-black">
+                      {product.category?.name ?? "Sin categoría"}
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              <div className="mt-4 flex items-center gap-2">
-                {!product.is_active ? (
-                  <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
-                    No disponible
-                  </span>
-                ) : product.stock > 0 ? (
-                  <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
-                    {product.stock} disponible(s)
-                  </span>
-                ) : (
-                  <span className="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">
-                    Agotado
-                  </span>
-                )}
+              <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3">
+                {canAddToCart ? (
+                  <button
+                    onClick={handleAddToCart}
+                    disabled={!product.is_active || product.stock === 0}
+                    className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-lg hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Agregar al carrito
+                  </button>
+                ) : null}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-3 px-6 bg-brand-accent-green text-white text-center font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
+                >
+                  Consultar por WhatsApp
+                </a>
               </div>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 block w-full py-3 px-6 bg-brand-accent-green text-white text-center font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
-              >
-                Consultar por WhatsApp
-              </a>
             </div>
           </div>
         )}
