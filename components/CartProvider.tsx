@@ -1,0 +1,86 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import type { CartItem } from "@/lib/cart";
+import {
+  addToCart,
+  cartCount,
+  cartTotal,
+  changeQuantity,
+  clearCart,
+  loadCart,
+  removeFromCart,
+  saveCart,
+} from "@/lib/cart";
+
+const CartContext = createContext<{
+  items: CartItem[];
+  add: (product: Omit<CartItem, "quantity">) => void;
+  remove: (id: string) => void;
+  changeQuantity: (id: string, delta: number) => void;
+  clear: () => void;
+  count: number;
+  total: number;
+} | null>(null);
+
+export function useCart() {
+  const context = useContext(CartContext);
+  if (!context) {
+    throw new Error("useCart debe usarse dentro de un CartProvider");
+  }
+  return context;
+}
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    setItems(loadCart());
+  }, []);
+
+  const persist = useCallback((next: CartItem[]) => {
+    setItems(next);
+    saveCart(next);
+  }, []);
+
+  const add = useCallback(
+    (product: Omit<CartItem, "quantity">) => {
+      persist(addToCart(items, product));
+    },
+    [items, persist]
+  );
+
+  const remove = useCallback(
+    (id: string) => {
+      persist(removeFromCart(items, id));
+    },
+    [items, persist]
+  );
+
+  const changeQty = useCallback(
+    (id: string, delta: number) => {
+      persist(changeQuantity(items, id, delta));
+    },
+    [items, persist]
+  );
+
+  const clear = useCallback(() => {
+    persist(clearCart());
+  }, [persist]);
+
+  return (
+    <CartContext.Provider
+      value={{
+        items,
+        add,
+        remove,
+        changeQuantity: changeQty,
+        clear,
+        count: cartCount(items),
+        total: cartTotal(items),
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}

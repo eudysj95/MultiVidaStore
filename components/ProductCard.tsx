@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { useCart } from "@/components/CartProvider";
+import type { CartItem } from "@/lib/cart";
 
 type Currency = "bolivares" | "dolar" | "cashea";
 
@@ -63,7 +65,20 @@ export default function ProductCard({
       : `Hola, me interesa el producto "${name}". Link: ${productLink}`;
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+  const { add } = useCart();
   const productHref = href || `/producto/${id}`;
+
+  const handleAddToCart = () => {
+    if (price == null) return;
+    add({
+      id,
+      name,
+      price,
+      currency,
+      image: imageSrc,
+      href: productHref,
+    });
+  };
 
   return (
     <div className="group block">
@@ -101,7 +116,7 @@ export default function ProductCard({
             </div>
           </div>
         </Link>
-        <div className="p-4 pt-0">
+        <div className="p-4 pt-0 space-y-2">
           <a
             href={whatsappUrl}
             target="_blank"
@@ -110,6 +125,21 @@ export default function ProductCard({
           >
             Consultar por WhatsApp
           </a>
+          {price != null && (
+            <button
+              onClick={handleAddToCart}
+              className="block w-full py-2 px-4 border border-brand-blue/20 text-brand-blue text-center text-sm font-medium rounded-lg hover:bg-brand-blue/5 transition-colors"
+            >
+              <svg className="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fillRule="evenodd"
+                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              Agregar al carrito
+            </button>
+          )}
         </div>
       </div>
     </div>
