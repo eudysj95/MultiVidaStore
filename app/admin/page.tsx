@@ -3,6 +3,7 @@ export const instant = false;
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import EmptySearchesPanel from "@/components/admin/EmptySearchesPanel";
 
 export default async function AdminPage() {
   await connection();
@@ -67,6 +68,8 @@ export default async function AdminPage() {
             </a>
           </div>
         </div>
+
+        <EmptySearchesPanel />
       </div>
     );
   }
@@ -125,15 +128,17 @@ export default async function AdminPage() {
             <h3 className="font-semibold text-brand-black">Gestionar productos</h3>
             <p className="text-sm text-gray-500 mt-1">Crear, editar y eliminar productos</p>
           </a>
-          <a
-            href="/admin/categories"
-            className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-brand-blue hover:shadow-md transition-all"
-          >
-            <h3 className="font-semibold text-brand-black">Gestionar categorías</h3>
-            <p className="text-sm text-gray-500 mt-1">Crear y editar categorías</p>
-          </a>
+            <a
+              href="/admin/categories"
+              className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:border-brand-blue hover:shadow-md transition-all"
+            >
+              <h3 className="font-semibold text-brand-black">Gestionar categorías</h3>
+              <p className="text-sm text-gray-500 mt-1">Crear y editar categorías</p>
+            </a>
+          </div>
         </div>
+
+        <EmptySearchesPanel />
       </div>
-    </div>
-  );
-}
+    );
+  }

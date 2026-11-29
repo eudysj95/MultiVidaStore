@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ProductCard, { type Currency } from "@/components/ProductCard";
+import { ProductGridSkeleton } from "@/components/Skeletons";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { productPrice, productPrices } from "@/lib/cart";
+import { trackEmptySearch } from "@/lib/searchAnalytics";
 import { createClient } from "@/lib/supabase";
 
 interface DbProduct {
@@ -119,9 +121,15 @@ export default function SearchPage() {
       const { data, count } = await request.range(from, to);
 
       if (!cancelled) {
-        setProducts((data as unknown as DbProduct[]) || []);
-        setTotal(count ?? 0);
+        const nextProducts = (data as unknown as DbProduct[]) || [];
+        const nextCount = count ?? 0;
+        setProducts(nextProducts);
+        setTotal(nextCount);
         setLoading(false);
+
+        if (safeQuery && nextCount === 0 && page === 1) {
+          trackEmptySearch(query);
+        }
       }
     };
 
@@ -229,9 +237,10 @@ export default function SearchPage() {
 
         <div className="mt-6">
           {loading ? (
-            <div className="text-center text-gray-500 py-12">
-              Cargando productos...
-            </div>
+            <ProductGridSkeleton
+              count={10}
+              gridClassName="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6"
+            />
           ) : products.length > 0 ? (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
@@ -305,6 +314,30 @@ export default function SearchPage() {
                 >
                   Limpiar filtros
                 </button>
+              )}
+
+              {categories.length > 0 && (
+                <div className="mt-6">
+                  <p className="text-sm mb-3">Explora por categoría:</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat.id}
+                        onClick={() =>
+                          pushParams((params) => {
+                            params.delete("q");
+                            params.delete("orden");
+                            params.delete("page");
+                            params.set("cat", cat.id);
+                          })
+                        }
+                        className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:border-brand-blue hover:text-brand-blue transition-colors"
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           )}
