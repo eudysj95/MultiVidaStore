@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import ProductCard, { type Currency } from "@/components/ProductCard";
 import { usePaymentMethod } from "@/components/PaymentProvider";
-import { productPrices } from "@/lib/cart";
+import { productPrice, productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
 
 interface DbProduct {
@@ -132,22 +132,6 @@ export default function SearchPage() {
     };
   }, [supabase, query, category, sort, page]);
 
-  const getPrice = (product: DbProduct): number | null => {
-    if (payment === "cashea")
-      return product.price_cashea != null
-        ? Number(product.price_cashea)
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null;
-    if (payment === "bolivares")
-      return product.price_bs != null
-        ? Number(product.price_bs)
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null;
-    return product.price_usd != null ? Number(product.price_usd) : null;
-  };
-
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const activeCategoryName = categories.find((c) => c.id === category)?.name;
 
@@ -256,7 +240,7 @@ export default function SearchPage() {
                     key={product.id}
                     id={product.id}
                     name={product.name}
-                    price={getPrice(product)}
+                    price={productPrice(product, payment)}
                     prices={productPrices(product)}
                     image={product.image_url || "/images/categories/cafeteras.png"}
                     currency={payment as Currency}

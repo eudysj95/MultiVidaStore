@@ -7,7 +7,7 @@ import CategoryCard from "@/components/CategoryCard";
 import FeaturedCarousel from "@/components/FeaturedCarousel";
 import ProductCard, { type Currency } from "@/components/ProductCard";
 import { usePaymentMethod } from "@/components/PaymentProvider";
-import { productPrices } from "@/lib/cart";
+import { productPrice, productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
 
 interface Category {
@@ -85,22 +85,6 @@ export default function Home() {
     fetchData();
   }, [supabase]);
 
-  const getPrice = (product: DbProduct): number | null => {
-    if (payment === "cashea")
-      return product.price_cashea != null
-        ? Number(product.price_cashea)
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null;
-    if (payment === "bolivares")
-      return product.price_bs != null
-        ? Number(product.price_bs)
-        : product.price_usd != null
-          ? Number(product.price_usd)
-          : null;
-    return product.price_usd != null ? Number(product.price_usd) : null;
-  };
-
   return (
     <div className="min-h-screen bg-brand-bg">
       <section className="w-full bg-brand-blue-dark px-4 py-6 sm:px-6 sm:py-8">
@@ -176,7 +160,7 @@ export default function Home() {
                   key={product.id}
                   id={product.id}
                   name={product.name}
-                  price={getPrice(product)}
+                  price={productPrice(product, payment)}
                   prices={productPrices(product)}
                   image={product.image_url || "/images/categories/cafeteras.png"}
                   currency={payment as Currency}

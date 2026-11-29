@@ -41,6 +41,20 @@ export function productPrices(product: {
   };
 }
 
+export function productPrice(
+  product: {
+    price_bs: number;
+    price_usd: number | null;
+    price_cashea: number | null;
+  },
+  method: PaymentMethod
+): number | null {
+  const prices = productPrices(product);
+  if (method === "cashea") return prices.cashea ?? prices.dolar;
+  if (method === "bolivares") return prices.bolivares ?? prices.dolar;
+  return prices.dolar;
+}
+
 const STORAGE_KEY = "multividastore:cart";
 
 export function loadCart(): CartItem[] {
