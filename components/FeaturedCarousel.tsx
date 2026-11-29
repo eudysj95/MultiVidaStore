@@ -17,6 +17,10 @@ interface FeaturedCarouselProps {
 
 const runningAnimations = new WeakMap<HTMLDivElement, number>();
 
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function animateScrollLeft(
   track: HTMLDivElement,
   target: number,
@@ -24,6 +28,11 @@ function animateScrollLeft(
 ) {
   const previous = runningAnimations.get(track);
   if (previous != null) cancelAnimationFrame(previous);
+
+  if (prefersReducedMotion()) {
+    track.scrollLeft = target;
+    return;
+  }
 
   const start = track.scrollLeft;
   const distance = target - start;
@@ -71,11 +80,20 @@ export default function FeaturedCarousel({
   products,
 }: FeaturedCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
 
   const scrollByCard = (direction: 1 | -1) => {
     const track = trackRef.current;
     if (!track) return;
     scrollTrackByCard(track, direction);
+  };
+
+  const pause = () => {
+    pausedRef.current = true;
+  };
+
+  const resume = () => {
+    pausedRef.current = false;
   };
 
   useEffect(() => {
@@ -84,6 +102,8 @@ export default function FeaturedCarousel({
 
     const interval = window.setInterval(() => {
       if (document.visibilityState === "hidden") return;
+      if (pausedRef.current) return;
+      if (prefersReducedMotion()) return;
       if (track.scrollWidth <= track.clientWidth + 1) return;
 
       const atEnd =
@@ -101,7 +121,13 @@ export default function FeaturedCarousel({
   }, [products.length]);
 
   return (
-    <section aria-labelledby="featured-heading">
+    <section
+      aria-labelledby="featured-heading"
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onFocusCapture={pause}
+      onBlurCapture={resume}
+    >
       <div className="flex items-center justify-between gap-4 mb-6">
         <h2
           id="featured-heading"
