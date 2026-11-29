@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ProductCard, { type Currency } from "@/components/ProductCard";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { ProductGridSkeleton } from "@/components/Skeletons";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { productPrice, productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
@@ -114,7 +115,10 @@ export default function CategoryPage() {
         </h1>
 
         {loading ? (
-          <div className="text-center text-gray-500 py-12">Cargando productos...</div>
+          <ProductGridSkeleton
+            count={12}
+            gridClassName="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6"
+          />
         ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <p className="text-red-700 text-sm">{error}</p>

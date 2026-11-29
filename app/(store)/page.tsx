@@ -6,6 +6,10 @@ import HeroBanner from "@/components/HeroBanner";
 import CategoryCard from "@/components/CategoryCard";
 import FeaturedCarousel from "@/components/FeaturedCarousel";
 import ProductCard, { type Currency } from "@/components/ProductCard";
+import {
+  CategoryGridSkeleton,
+  ProductGridSkeleton,
+} from "@/components/Skeletons";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { productPrice, productPrices } from "@/lib/cart";
 import { createClient } from "@/lib/supabase";
@@ -96,24 +100,30 @@ export default function Home() {
       </section>
 
       <main className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 py-8">
-        {!loading && featuredProducts.length > 0 && (
+        {loading ? (
           <div className="mb-12">
-            <FeaturedCarousel
-              products={featuredProducts.map((product) => ({
-                id: product.id,
-                name: product.name,
-                image:
-                  product.image_url || "/images/categories/cafeteras.png",
-                href: `/producto/${product.id}`,
-              }))}
-            />
+            <ProductGridSkeleton count={4} />
           </div>
+        ) : (
+          featuredProducts.length > 0 && (
+            <div className="mb-12">
+              <FeaturedCarousel
+                products={featuredProducts.map((product) => ({
+                  id: product.id,
+                  name: product.name,
+                  image:
+                    product.image_url || "/images/categories/cafeteras.png",
+                  href: `/producto/${product.id}`,
+                }))}
+              />
+            </div>
+          )
         )}
 
         <section className="rounded-3xl bg-brand-bg p-4 sm:p-6">
           <h2 className="text-2xl font-bold text-brand-black mb-6">Categorías</h2>
           {loading ? (
-            <div className="text-center text-gray-500 py-8">Cargando categorías...</div>
+            <CategoryGridSkeleton />
           ) : categories.length > 0 ? (
             <div className="grid grid-cols-2 gap-4">
               {categories.map((cat, index) => {
@@ -141,35 +151,46 @@ export default function Home() {
           )}
         </section>
 
-        {popularProducts.length > 0 && (
+        {loading ? (
           <section className="mt-16">
             <div className="flex items-center justify-between gap-4 mb-6">
               <h2 className="text-2xl font-bold text-brand-black">
                 Productos populares
               </h2>
-              <Link
-                href="/buscar"
-                className="shrink-0 px-4 py-2 rounded-lg border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
-              >
-                Ver todos los productos →
-              </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {popularProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  id={product.id}
-                  name={product.name}
-                  price={productPrice(product, payment)}
-                  prices={productPrices(product)}
-                  image={product.image_url || "/images/categories/cafeteras.png"}
-                  currency={payment as Currency}
-                  href={`/producto/${product.id}`}
-                  stock={product.stock}
-                />
-              ))}
-            </div>
+            <ProductGridSkeleton count={4} />
           </section>
+        ) : (
+          popularProducts.length > 0 && (
+            <section className="mt-16">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <h2 className="text-2xl font-bold text-brand-black">
+                  Productos populares
+                </h2>
+                <Link
+                  href="/buscar"
+                  className="shrink-0 px-4 py-2 rounded-lg border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
+                >
+                  Ver todos los productos →
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {popularProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    id={product.id}
+                    name={product.name}
+                    price={productPrice(product, payment)}
+                    prices={productPrices(product)}
+                    image={product.image_url || "/images/categories/cafeteras.png"}
+                    currency={payment as Currency}
+                    href={`/producto/${product.id}`}
+                    stock={product.stock}
+                  />
+                ))}
+              </div>
+            </section>
+          )
         )}
       </main>
     </div>
