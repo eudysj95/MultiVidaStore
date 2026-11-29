@@ -143,10 +143,29 @@ export default function ProductPage() {
       : "/images/categories/cafeteras.png";
 
   const [productLink, setProductLink] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setProductLink(window.location.href);
+    const load = async () => {
+      await Promise.resolve();
+      setProductLink(window.location.href);
+    };
+    load();
   }, []);
+
+  const handleCopyLink = async () => {
+    const url =
+      productLink || (typeof window !== "undefined" ? window.location.href : "");
+    if (!url) return;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard puede fallar sin HTTPS o sin permiso; no rompemos la página.
+    }
+  };
 
   const message = product
     ? price != null
@@ -199,8 +218,15 @@ export default function ProductPage() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         {loading ? (
-          <div className="text-center text-gray-500 py-12">
-            Cargando producto...
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8" aria-hidden="true">
+            <div className="aspect-square bg-gray-100 rounded-2xl border border-gray-100 animate-pulse" />
+            <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 space-y-4">
+              <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
+              <div className="h-8 w-3/4 bg-gray-200 rounded animate-pulse" />
+              <div className="h-20 w-full bg-gray-200 rounded animate-pulse" />
+              <div className="h-32 w-full bg-gray-100 rounded animate-pulse mt-8" />
+              <div className="h-12 w-full bg-gray-200 rounded animate-pulse" />
+            </div>
           </div>
         ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -290,24 +316,34 @@ export default function ProductPage() {
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3">
-                {canAddToCart ? (
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={!product.is_active || product.stock === 0}
-                    className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-lg hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              <div className="mt-6 flex flex-col gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                  {canAddToCart ? (
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={!product.is_active || product.stock === 0}
+                      className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-lg hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Agregar al carrito
+                    </button>
+                  ) : null}
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 py-3 px-6 bg-brand-accent-green text-white text-center font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
                   >
-                    Agregar al carrito
-                  </button>
-                ) : null}
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 px-6 bg-brand-accent-green text-white text-center font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
+                    Consultar por WhatsApp
+                  </a>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="py-2.5 px-6 border border-brand-blue/30 text-brand-blue text-center text-sm font-medium rounded-lg hover:bg-brand-blue/5 transition-colors"
+                  aria-live="polite"
                 >
-                  Consultar por WhatsApp
-                </a>
+                  {copied ? "¡Link copiado!" : "Copiar link del producto"}
+                </button>
               </div>
             </div>
           </div>
