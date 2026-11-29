@@ -15,9 +15,14 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   cashea: "USD",
 };
 
-export default function CartDrawer({ open }: { open: boolean }) {
+export default function CartDrawer({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
   const { items, remove, changeQuantity, clear, count, total } = useCart();
-  const [isOpen, setIsOpen] = useState(open);
 
   const buildMessage = () => {
     const lines = [
@@ -44,7 +49,7 @@ export default function CartDrawer({ open }: { open: boolean }) {
 
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildMessage())}`;
 
-  if (!isOpen) return null;
+  if (!open) return null;
 
   return (
     <div
@@ -55,13 +60,13 @@ export default function CartDrawer({ open }: { open: boolean }) {
     >
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={() => setIsOpen(false)}
+        onClick={onClose}
       />
       <div className="w-full max-w-md bg-white rounded-t-3xl shadow-2xl p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-brand-black">Carrito ({count})</h2>
           <button
-            onClick={() => setIsOpen(false)}
+            onClick={onClose}
             className="text-gray-400 hover:text-brand-black"
             aria-label="Cerrar carrito"
           >
@@ -150,7 +155,7 @@ export default function CartDrawer({ open }: { open: boolean }) {
               <button
                 onClick={() => {
                   clear();
-                  setIsOpen(false);
+                  onClose();
                 }}
                 className="block w-full py-2 px-4 text-center text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50 mt-2"
               >

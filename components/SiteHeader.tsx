@@ -101,7 +101,7 @@ export default function SiteHeader() {
         <SearchForm className="px-4 pb-3 sm:hidden" />
       </header>
 
-      <CartDrawer open={cartOpen} />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );
 }
