@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
-import BrandSwitch from "@/components/BrandSwitch";
+import { useParams } from "next/navigation";
+import { usePaymentMethod } from "@/components/PaymentProvider";
 import { createClient } from "@/lib/supabase";
 
 type Currency = "bolivares" | "dolar" | "cashea";
@@ -30,10 +30,8 @@ interface Product {
 
 export default function ProductPage() {
   const params = useParams();
-  const searchParams = useSearchParams();
   const productId = params.id as string;
-  const payment = ((searchParams.get("payment") as Currency) ||
-    "bolivares") as Currency;
+  const payment = usePaymentMethod().paymentMethod as Currency;
   const supabase = createClient();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -130,14 +128,13 @@ export default function ProductPage() {
 
   return (
     <div className="min-h-screen bg-brand-bg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-2">
         <Link
           href={backHref}
           className="text-sm font-medium text-brand-blue hover:text-brand-blue/80 transition-colors"
         >
           {backLabel}
         </Link>
-        <BrandSwitch />
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">

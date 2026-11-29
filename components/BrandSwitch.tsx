@@ -1,40 +1,26 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-
-type PaymentMethod = "bolivares" | "dolar" | "cashea";
-
-const PAYMENT_METHODS: Record<
-  PaymentMethod,
-  { label: string }
-> = {
-  bolivares: { label: "Bolívares" },
-  dolar: { label: "Dólar" },
-  cashea: { label: "Cashea" },
-};
+import { PAYMENT_METHODS } from "@/lib/payment";
+import { usePaymentMethod } from "@/components/PaymentProvider";
 
 export default function BrandSwitch() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const current = (searchParams.get("payment") as PaymentMethod) || "bolivares";
-
-  const select = (method: PaymentMethod) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("payment", method);
-    router.push(`${pathname}?${params.toString()}`);
-  };
+  const { paymentMethod, setPaymentMethod } = usePaymentMethod();
 
   return (
-    <div className="inline-flex items-center justify-center gap-1 p-1 bg-gray-100 rounded-xl border border-gray-200">
-      {Object.entries(PAYMENT_METHODS).map(([key, { label }]) => {
-        const method = key as PaymentMethod;
-        const isActive = current === method;
+    <div
+      role="group"
+      aria-label="Forma de pago"
+      className="inline-flex items-center justify-center gap-0.5 p-0.5 bg-gray-100 rounded-lg border border-gray-200 sm:gap-1 sm:p-1 sm:rounded-xl"
+    >
+      {PAYMENT_METHODS.map(({ value, label }) => {
+        const isActive = paymentMethod === value;
         return (
           <button
-            key={method}
-            onClick={() => select(method)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            key={value}
+            type="button"
+            onClick={() => setPaymentMethod(value)}
+            aria-pressed={isActive}
+            className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all sm:px-4 sm:py-2 sm:rounded-lg sm:text-sm ${
               isActive
                 ? "bg-brand-blue text-white shadow-sm"
                 : "text-gray-600 hover:bg-gray-200"

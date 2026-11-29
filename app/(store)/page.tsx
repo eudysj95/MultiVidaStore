@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import BrandSwitch from "@/components/BrandSwitch";
 import HeroBanner from "@/components/HeroBanner";
 import CategoryCard from "@/components/CategoryCard";
 import FeaturedCarousel from "@/components/FeaturedCarousel";
 import ProductCard, { type Currency } from "@/components/ProductCard";
+import { usePaymentMethod } from "@/components/PaymentProvider";
 import { createClient } from "@/lib/supabase";
 
 interface Category {
@@ -28,9 +27,7 @@ interface DbProduct {
 }
 
 export default function Home() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const payment = (searchParams.get("payment") as string) || "bolivares";
+  const { paymentMethod: payment } = usePaymentMethod();
   const supabase = createClient();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -104,41 +101,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-brand-bg">
-      <div className="flex justify-center pt-6">
-        <BrandSwitch />
-      </div>
-      <section className="w-full bg-brand-blue-dark px-4 py-8 sm:px-6 sm:py-10">
+      <section className="w-full bg-brand-blue-dark px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl rounded-2xl bg-white p-3 shadow-lg shadow-black/10 sm:p-5">
             <HeroBanner />
           </div>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const value = (
-                e.currentTarget.elements.namedItem("q") as HTMLInputElement
-              ).value.trim();
-              const params = new URLSearchParams();
-              if (value) params.set("q", value);
-              if (payment) params.set("payment", payment);
-              router.push(`/buscar?${params.toString()}`);
-            }}
-            className="mt-6 max-w-xl mx-auto flex gap-2"
-          >
-            <input
-              name="q"
-              type="search"
-              placeholder="Buscar productos..."
-              className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-white text-brand-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
-            />
-            <button
-              type="submit"
-              className="px-5 py-3 rounded-xl bg-white text-brand-blue-dark font-medium hover:bg-white/90 transition-colors"
-            >
-              Buscar
-            </button>
-          </form>
         </div>
       </section>
 
