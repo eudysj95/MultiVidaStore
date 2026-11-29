@@ -18,6 +18,8 @@ const CURRENCY_SYMBOLS: Record<Currency, string> = {
   cashea: "USD",
 };
 
+const LOW_STOCK_THRESHOLD = 3;
+
 interface ProductCardProps {
   id: string;
   name: string;
@@ -47,6 +49,8 @@ export default function ProductCard({
     "bolivares") as Currency;
   const symbol = CURRENCY_SYMBOLS[currency] ?? "USD";
   const soldOut = stock === 0;
+  const lowStock =
+    stock != null && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
 
   const imageSrc =
     image && (image.startsWith("https://") || image.startsWith("/"))
@@ -103,6 +107,11 @@ export default function ProductCard({
             {soldOut && (
               <span className="absolute top-2 left-2 bg-brand-accent-red text-white text-xs font-bold px-2 py-1 rounded-md">
                 Agotado
+              </span>
+            )}
+            {lowStock && (
+              <span className="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-md">
+                Últimas unidades
               </span>
             )}
             {oldPrice && price != null && (
