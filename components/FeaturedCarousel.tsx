@@ -17,10 +17,6 @@ interface FeaturedCarouselProps {
 
 const runningAnimations = new WeakMap<HTMLDivElement, number>();
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function animateScrollLeft(
   track: HTMLDivElement,
   target: number,
@@ -28,11 +24,6 @@ function animateScrollLeft(
 ) {
   const previous = runningAnimations.get(track);
   if (previous != null) cancelAnimationFrame(previous);
-
-  if (prefersReducedMotion()) {
-    track.scrollLeft = target;
-    return;
-  }
 
   const start = track.scrollLeft;
   const distance = target - start;
@@ -80,6 +71,7 @@ export default function FeaturedCarousel({
   products,
 }: FeaturedCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const pausedRef = useRef(false);
 
   const scrollByCard = (direction: 1 | -1) => {
@@ -96,6 +88,20 @@ export default function FeaturedCarousel({
     pausedRef.current = false;
   };
 
+  const handleFocusIn = (event: React.FocusEvent<HTMLElement>) => {
+    const section = sectionRef.current;
+    if (section && !section.contains(event.relatedTarget as Node | null)) {
+      pause();
+    }
+  };
+
+  const handleFocusOut = (event: React.FocusEvent<HTMLElement>) => {
+    const section = sectionRef.current;
+    if (section && !section.contains(event.relatedTarget as Node | null)) {
+      resume();
+    }
+  };
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track || products.length <= 1) return;
@@ -103,7 +109,6 @@ export default function FeaturedCarousel({
     const interval = window.setInterval(() => {
       if (document.visibilityState === "hidden") return;
       if (pausedRef.current) return;
-      if (prefersReducedMotion()) return;
       if (track.scrollWidth <= track.clientWidth + 1) return;
 
       const atEnd =
@@ -122,11 +127,12 @@ export default function FeaturedCarousel({
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="featured-heading"
       onMouseEnter={pause}
       onMouseLeave={resume}
-      onFocusCapture={pause}
-      onBlurCapture={resume}
+      onFocus={handleFocusIn}
+      onBlur={handleFocusOut}
     >
       <div className="flex items-center justify-between gap-4 mb-6">
         <h2

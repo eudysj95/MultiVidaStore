@@ -63,8 +63,9 @@ export default function CartDrawer({
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm"
         onClick={onClose}
+        aria-hidden="true"
       />
-      <div className="w-full max-w-md bg-white rounded-t-3xl shadow-2xl p-6 flex flex-col gap-4">
+      <div className="relative z-10 w-full max-w-md bg-white rounded-t-3xl shadow-2xl p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-brand-black">Carrito ({count})</h2>
           <button

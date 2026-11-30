@@ -77,11 +77,18 @@ export default function SiteHeader() {
               className="relative p-2 text-brand-black hover:text-brand-blue transition-colors"
               aria-label={`Carrito (${count})`}
             >
-              <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                aria-hidden="true"
+              >
                 <path
-                  fillRule="evenodd"
-                  d="M3 1a1 1 0 001 1h1.586l-4.707 4.707A1 1 0 00.414 7H1a1 1 0 000 2h9.586l-2.293 2.293a1 1 0 000 1.414l4 4a1 1 0 001.414 0l4-4a1 1 0 000-1.414L16.586 9H19a1 1 0 000-2h-3.414l-4.707-4.707A1 1 0 0011.586 1H4a1 1 0 00-1 1zM16 3a1 1 0 112 0v1h-2V3zM5 7a1 1 0 100 2h4v1H5V7z"
-                  clipRule="evenodd"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z"
                 />
               </svg>
               {count > 0 && (
