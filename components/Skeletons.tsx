@@ -44,6 +44,28 @@ export function ProductGridSkeleton({
   );
 }
 
+export function ProductDetailSkeleton() {
+  return (
+    <div className="min-h-screen bg-brand-bg" aria-hidden="true">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-2">
+        <SkeletonBlock className="h-4 w-64" />
+      </div>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="aspect-square bg-gray-100 rounded-2xl border border-gray-100 animate-pulse" />
+          <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 space-y-4">
+            <SkeletonBlock className="h-4 w-24" />
+            <SkeletonBlock className="h-8 w-3/4" />
+            <SkeletonBlock className="h-20 w-full" />
+            <SkeletonBlock className="h-32 w-full mt-8" />
+            <SkeletonBlock className="h-12 w-full" />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
 interface CategoryGridSkeletonProps {
   count?: number;
 }
