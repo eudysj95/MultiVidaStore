@@ -76,6 +76,12 @@ export default function AdminLayout({
                 >
                   Categorías
                 </Link>
+                <Link
+                  href="/admin/pedidos"
+                  className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-blue transition-colors"
+                >
+                  Pedidos
+                </Link>
               </div>
             </div>
           </div>
@@ -109,6 +115,12 @@ export default function AdminLayout({
                   className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-blue transition-colors"
                 >
                   Categorías
+                </Link>
+                <Link
+                  href="/admin/pedidos"
+                  className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-brand-blue transition-colors"
+                >
+                  Pedidos
                 </Link>
                 <button
                   onClick={() => supabase.auth.signOut()}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { priceForMethod } from "@/lib/cart";
+import { createOrder, newOrderId, orderRef } from "@/lib/orders";
 import { whatsappLink } from "@/lib/whatsapp";
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -22,7 +23,7 @@ export default function CartDrawer({
   const { items, remove, changeQuantity, clear, count, total } = useCart();
   const { paymentMethod } = usePaymentMethod();
 
-  const buildMessage = () => {
+  const buildMessage = (refId?: string) => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const symbol = CURRENCY_SYMBOLS[paymentMethod] ?? "USD";
     const lines = [
@@ -43,6 +44,10 @@ export default function CartDrawer({
 
     lines.push("");
     lines.push(`Total: ${total.toFixed(2)} USD`);
+    if (refId) {
+      lines.push("");
+      lines.push(`Referencia del pedido: ${orderRef(refId)}`);
+    }
     lines.push("");
     lines.push("¿Podés confirmar disponibilidad y cómo pagar? Gracias.");
 
@@ -50,6 +55,24 @@ export default function CartDrawer({
   };
 
   const whatsappUrl = whatsappLink(buildMessage());
+
+  const handleSend = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const id = newOrderId();
+    void createOrder({
+      id,
+      items: items.map((item) => ({
+        product_id: item.id,
+        name: item.name,
+        quantity: item.quantity,
+        unit_price: priceForMethod(item, paymentMethod),
+      })),
+      paymentMethod,
+      total,
+    });
+    window.open(whatsappLink(buildMessage(id)), "_blank", "noopener,noreferrer");
+    onClose();
+  };
 
   if (!open) return null;
 
@@ -105,7 +128,7 @@ export default function CartDrawer({
                   <div className="flex-1 min-w-0">
                     <Link
                       href={item.href}
-                      onClick={onClose}
+                onClick={handleSend}
                       className="text-brand-black font-medium text-sm line-clamp-2 hover:underline"
                     >
                       {item.name}
