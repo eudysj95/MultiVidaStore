@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 type PaymentMethod = "bolivares" | "dolar" | "cashea";
 
@@ -37,9 +38,11 @@ export default function PaymentSelection() {
       <div className="max-w-md w-full space-y-8">
         <div className="text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow">
-            <img
+            <Image
               src="/images/logo.png"
               alt="MultiVida Store"
+              width={48}
+              height={48}
               className="h-12 w-12 object-contain rounded-lg"
             />
           </div>

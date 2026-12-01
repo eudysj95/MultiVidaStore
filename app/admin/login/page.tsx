@@ -14,10 +14,13 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (searchParams.get("error") === "unauthorized") {
+    if (searchParams.get("error") !== "unauthorized") return;
+    // El banner se setea en el callback (tras signOut): el HTML prerenderizado
+    // no conoce los query params, así que evitamos setState síncrono en el
+    // effect tanto por la regla de lint como por hydration mismatch.
+    Promise.resolve(supabase?.auth.signOut()).finally(() => {
       setError("Tu cuenta no tiene permisos de administrador.");
-      supabase?.auth.signOut();
-    }
+    });
   }, [searchParams, supabase]);
 
   const handleLogin = async (e: React.FormEvent) => {

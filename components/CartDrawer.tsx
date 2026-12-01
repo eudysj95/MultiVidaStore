@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/components/CartProvider";
 import { usePaymentMethod } from "@/components/PaymentProvider";
 import { priceForMethod } from "@/lib/cart";
@@ -119,10 +120,12 @@ export default function CartDrawer({
                   className="flex gap-3 items-start"
                 >
                   <div className="relative aspect-square w-16 h-16 flex-shrink-0 bg-brand-bg rounded-xl overflow-hidden">
-                    <img
+                    <Image
                       src={item.image}
                       alt={item.name}
-                      className="w-full h-full object-contain"
+                      fill
+                      sizes="64px"
+                      className="object-contain"
                     />
                   </div>
                   <div className="flex-1 min-w-0">

@@ -40,14 +40,11 @@ export default function CategoryPage() {
   const [category, setCategory] = useState<Category | null>(null);
   const [products, setProducts] = useState<DbProduct[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(supabase != null && categoryId !== "");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase || !categoryId) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase || !categoryId) return;
 
     const fetchData = async () => {
       setLoading(true);

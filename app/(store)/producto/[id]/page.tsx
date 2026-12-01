@@ -74,15 +74,12 @@ export default function ProductPage() {
   const { add } = useCart();
 
   const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(supabase != null && productId !== "");
   const [error, setError] = useState<string | null>(null);
   const [related, setRelated] = useState<RelatedProduct[]>([]);
 
   useEffect(() => {
-    if (!supabase || !productId) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase || !productId) return;
 
     const fetchProduct = async () => {
       const { data, error } = await supabase

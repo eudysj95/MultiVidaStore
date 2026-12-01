@@ -16,13 +16,10 @@ export default function AdminLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [session, setSession] = useState<Session | null>(null);
-  const [supabaseReady, setSupabaseReady] = useState(false);
+  const [supabaseReady, setSupabaseReady] = useState(supabase == null);
 
   useEffect(() => {
-    if (!supabase) {
-      setSupabaseReady(true);
-      return;
-    }
+    if (!supabase) return;
 
     supabase.auth
       .getSession()

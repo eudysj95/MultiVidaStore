@@ -29,17 +29,20 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const urlMethod = searchParams.get("payment");
 
+  // Hidratación: el servidor no ve localStorage ni query params, así que el
+  // primer render debe coincidir con DEFAULT y sincronizar después de montar
+  // (mismo rationale que CartProvider; ver nota en su efecto de carga).
   const [paymentMethod, setState] = useState<PaymentMethod>(
     DEFAULT_PAYMENT_METHOD
   );
 
   useEffect(() => {
     if (isPaymentMethod(urlMethod)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(urlMethod);
       storePaymentMethod(urlMethod);
       return;
     }
-
     setState(readStoredPaymentMethod());
   }, [urlMethod]);
 

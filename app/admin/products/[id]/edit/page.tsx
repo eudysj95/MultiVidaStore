@@ -11,14 +11,11 @@ export default function EditProductPage() {
   const supabase = createClient();
 
   const [product, setProduct] = useState<ProductFormValues | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(supabase != null && id !== "");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!supabase || !id) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase || !id) return;
 
     supabase
       .from("products")

@@ -17,17 +17,15 @@ interface CategoryRow {
 }
 
 export default function CategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(supabase != null);
+  const [error, setError] = useState<string | null>(
+    supabase ? null : "Supabase no configurado"
+  );
 
   useEffect(() => {
-    if (!supabase) {
-      setError("Supabase no configurado");
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     const fetchCategories = async () => {
       const { data, error } = await supabase

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
 import { useCart } from "@/components/CartProvider";
 import type { ProductPrices } from "@/lib/cart";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -60,12 +60,14 @@ export default function ProductCard({
   const { add } = useCart();
   const productHref = href || `/producto/${id}`;
 
-  const [origin, setOrigin] = useState("");
-
-  // Solo en el cliente, capturamos el origen para armar el link absoluto
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
+  // Origen del sitio para armar links absolutos de WhatsApp. Se lee con
+  // useSyncExternalStore: el snapshot del servidor ("") coincide con la
+  // hidratación y tras montar se actualiza al origin real, sin mismatch.
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => ""
+  );
 
   const priceLabel =
     price != null ? `${symbol} ${price.toFixed(2)}` : "Consultar precio";

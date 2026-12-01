@@ -41,6 +41,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { paymentMethod } = usePaymentMethod();
 
   useEffect(() => {
+    // Hidratación SSR: el servidor siempre renderiza carrito vacío, así que
+    // localStorage se lee después de montar para evitar hydration mismatch
+    // (patrón recomendado por React para datos client-only).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(loadCart());
   }, []);
 

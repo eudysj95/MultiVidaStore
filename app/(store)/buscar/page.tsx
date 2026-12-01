@@ -49,7 +49,7 @@ export default function SearchPage() {
 
   const [products, setProducts] = useState<DbProduct[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(supabase != null);
   const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
@@ -73,19 +73,16 @@ export default function SearchPage() {
   }, [supabase]);
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     // PostgREST usa comas y paréntesis como sintaxis del filtro `or`;
     // los quitamos para no romper la query con input del usuario.
     const safeQuery = query.replace(/[,()*%]/g, " ").trim();
 
     let cancelled = false;
-    setLoading(true);
 
     const fetchProducts = async () => {
+      setLoading(true);
       const from = (page - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
       let request = supabase

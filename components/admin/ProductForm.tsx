@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase";
 
 interface Category {
@@ -374,9 +375,11 @@ export default function ProductForm({ mode, initial }: ProductFormProps) {
 
           <div className="flex items-start gap-4">
             {form.image_url ? (
-              <img
+              <Image
                 src={form.image_url}
                 alt="Vista previa"
+                width={80}
+                height={80}
                 className="w-20 h-20 object-cover rounded-lg border border-gray-200 bg-gray-50"
               />
             ) : (

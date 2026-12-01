@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 interface Product {
@@ -21,18 +22,16 @@ const PAGE_SIZE = 50;
 export default function ProductsPage() {
   const supabase = createClient();
   const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(supabase != null);
+  const [error, setError] = useState<string | null>(
+    supabase ? null : "Supabase no configurado"
+  );
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!supabase) {
-      setError("Supabase no configurado");
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     const fetchProducts = async () => {
       setLoading(true);
@@ -148,9 +147,11 @@ export default function ProductsPage() {
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     {product.image_url ? (
-                      <img
+                      <Image
                         src={product.image_url}
                         alt={product.name}
+                        width={40}
+                        height={40}
                         className="w-10 h-10 rounded-lg object-cover bg-gray-100"
                       />
                     ) : (

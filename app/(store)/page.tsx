@@ -39,13 +39,10 @@ export default function Home() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<DbProduct[]>([]);
   const [popularProducts, setPopularProducts] = useState<DbProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(supabase != null);
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     const fetchData = async () => {
       const [catRes, featuredRes, popularRes] = await Promise.all([
