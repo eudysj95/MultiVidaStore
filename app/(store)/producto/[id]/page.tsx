@@ -321,7 +321,7 @@ export default function ProductPage() {
                   {canAddToCart ? (
                     <button
                       onClick={handleAddToCart}
-                      disabled={!product.is_active || product.stock === 0}
+                      disabled={!product.is_active || product.stock <= 0}
                       className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-lg hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Agregar al carrito

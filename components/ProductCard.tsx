@@ -48,7 +48,7 @@ export default function ProductCard({
     (searchParams.get("payment") as Currency) ||
     "bolivares") as Currency;
   const symbol = CURRENCY_SYMBOLS[currency] ?? "USD";
-  const soldOut = stock === 0;
+  const soldOut = stock != null && stock <= 0;
   const lowStock =
     stock != null && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
 
