@@ -137,7 +137,7 @@ export default function FeaturedCarousel({
       <div className="flex items-center justify-between gap-4 mb-6">
         <h2
           id="featured-heading"
-          className="text-2xl font-bold text-brand-black"
+          className="text-heading text-brand-black sm:text-heading-lg"
         >
           Destacados
         </h2>
@@ -174,20 +174,22 @@ export default function FeaturedCarousel({
             href={product.href}
             className="group snap-start shrink-0 w-full sm:w-[calc((100%_-_1rem)/2)] lg:w-[calc((100%_-_3rem)/4)]"
           >
-            <div className="relative aspect-square overflow-hidden">
-              <div className="absolute inset-4">
-                <Image
-                  src={product.image}
-                  alt={product.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-contain transition-transform duration-300 group-hover:scale-105"
-                />
+            <div className="rounded-card bg-white p-4 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover">
+              <div className="relative aspect-square overflow-hidden">
+                <div className="absolute inset-4">
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
               </div>
+              <h3 className="mt-3 px-2 text-center text-sm font-semibold leading-tight text-brand-black line-clamp-2">
+                {product.name}
+              </h3>
             </div>
-            <h3 className="mt-3 px-2 text-center text-sm font-semibold leading-tight text-brand-black line-clamp-2">
-              {product.name}
-            </h3>
           </Link>
         ))}
       </div>

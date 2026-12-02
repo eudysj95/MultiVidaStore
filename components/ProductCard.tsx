@@ -94,9 +94,9 @@ export default function ProductCard({
 
   return (
     <div className="group block">
-      <div className="bg-brand-bg rounded-2xl overflow-hidden border border-brand-blue/20 hover:border-brand-blue/40 transition-colors flex flex-col h-full">
+      <div className="bg-white rounded-card overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300 flex flex-col h-full">
         <Link href={productHref} className="block flex-1">
-          <div className="relative aspect-square bg-transparent overflow-hidden">
+          <div className="relative aspect-square overflow-hidden">
             <div className="absolute inset-4">
               <Image
                 src={imageSrc}
@@ -107,17 +107,17 @@ export default function ProductCard({
               />
             </div>
             {soldOut && (
-              <span className="absolute top-2 left-2 bg-brand-accent-red text-white text-xs font-bold px-2 py-1 rounded-md">
+              <span className="absolute top-2 left-2 bg-brand-accent-red text-white text-xs font-bold px-2.5 py-1 rounded-full">
                 Agotado
               </span>
             )}
             {lowStock && (
-              <span className="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded-md">
+              <span className="absolute top-2 left-2 bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
                 Últimas unidades
               </span>
             )}
             {oldPrice && price != null && (
-              <span className="absolute top-2 right-2 bg-brand-black text-white text-xs font-bold px-2 py-1 rounded-md">
+              <span className="absolute top-2 right-2 bg-brand-black text-white text-xs font-bold px-2.5 py-1 rounded-full">
                 -{Math.round(((oldPrice - price) / oldPrice) * 100)}%
               </span>
             )}
@@ -142,7 +142,7 @@ export default function ProductCard({
           {soldOut ? (
             <span
               aria-disabled="true"
-              className="block w-full py-2 px-4 bg-gray-200 text-gray-500 text-center text-sm font-medium rounded-lg cursor-not-allowed"
+              className="block w-full py-2.5 px-4 bg-gray-200 text-gray-500 text-center text-sm font-medium rounded-control cursor-not-allowed"
             >
               Sin stock
             </span>
@@ -151,7 +151,7 @@ export default function ProductCard({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full py-2 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
+              className="block w-full py-2.5 px-4 bg-brand-whatsapp text-white text-center text-sm font-medium rounded-control hover:bg-brand-whatsapp-hover transition-colors"
             >
               Consultar por WhatsApp
             </a>
@@ -159,9 +159,9 @@ export default function ProductCard({
           {price != null && !soldOut && (
             <button
               onClick={handleAddToCart}
-              className="block w-full py-2 px-4 border border-brand-blue/20 text-brand-blue text-center text-sm font-medium rounded-lg hover:bg-brand-blue/5 transition-colors"
+              className="flex w-full items-center justify-center gap-2 py-2.5 px-4 border border-brand-blue/25 text-brand-blue text-center text-sm font-medium rounded-control hover:bg-brand-blue/5 transition-colors"
             >
-              <svg className="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path
                   fillRule="evenodd"
                   d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
