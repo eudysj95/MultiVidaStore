@@ -131,7 +131,6 @@ export default function CartDrawer({
                   <div className="flex-1 min-w-0">
                     <Link
                       href={item.href}
-                onClick={handleSend}
                       className="text-brand-black font-medium text-sm line-clamp-2 hover:underline"
                     >
                       {item.name}
@@ -184,7 +183,7 @@ export default function CartDrawer({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={onClose}
+                onClick={handleSend}
                 className="block w-full py-3 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-xl hover:bg-brand-accent-green/90 transition-colors"
               >
                 Enviar carrito por WhatsApp
