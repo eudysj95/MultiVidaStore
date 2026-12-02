@@ -89,7 +89,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-brand-bg">
       <section className="w-full bg-brand-blue-dark px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mx-auto w-9/10 max-w-7xl">
+        <div className="mx-auto max-w-3xl">
           <div className="rounded-2xl bg-white p-3 shadow-lg shadow-black/10 sm:p-5">
             <HeroBanner />
           </div>
