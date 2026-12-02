@@ -94,13 +94,9 @@ export default function Home() {
             <HeroBanner />
           </div>
           <div className="mt-6 text-center">
-            <h1 className="text-display text-white sm:text-display-lg">
+            <h1 className="text-title text-white sm:text-title-lg">
               Electrodomésticos y tecnología al mejor precio
             </h1>
-            <p className="mt-3 mx-auto max-w-2xl text-base text-white/80 sm:text-lg">
-              Precios en bolívares, dólares y Cashea. Tu compra se coordina
-              directamente por WhatsApp.
-            </p>
           </div>
         </div>
       </section>
