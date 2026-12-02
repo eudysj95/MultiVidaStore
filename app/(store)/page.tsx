@@ -88,7 +88,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-brand-bg">
-      <section className="w-full bg-brand-blue-dark px-4 py-6 sm:px-6 sm:py-8">
+      <section className="w-full bg-brand-blue-dark px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl rounded-2xl bg-white p-3 shadow-lg shadow-black/10 sm:p-5">
             <HeroBanner />
@@ -117,31 +117,28 @@ export default function Home() {
           )
         )}
 
-        <section className="rounded-3xl bg-brand-bg p-4 sm:p-6">
-          <h2 className="text-2xl font-bold text-brand-black mb-6">Categorías</h2>
+        <section>
+          <h2 className="text-heading text-brand-black mb-6 sm:text-heading-lg">
+            Categorías
+          </h2>
           {loading ? (
             <CategoryGridSkeleton />
           ) : categories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4">
-              {categories.map((cat, index) => {
-                const isWide = index % 5 === 0;
-                return (
-                  <CategoryCard
-                    key={cat.id}
-                    name={cat.name}
-                    image={
-                      cat.icon_url
-                        ? cat.icon_url.startsWith("http")
-                          ? cat.icon_url
-                          : `/images/categories/${cat.icon_url}`
-                        : "/images/categories/cafeteras.png"
-                    }
-                    href={`/categoria/${cat.id}`}
-                    className={isWide ? "col-span-2" : ""}
-                    imageClassName={isWide ? "aspect-[2/1]" : "aspect-square"}
-                  />
-                );
-              })}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+              {categories.map((cat) => (
+                <CategoryCard
+                  key={cat.id}
+                  name={cat.name}
+                  image={
+                    cat.icon_url
+                      ? cat.icon_url.startsWith("http")
+                        ? cat.icon_url
+                        : `/images/categories/${cat.icon_url}`
+                      : "/images/categories/cafeteras.png"
+                  }
+                  href={`/categoria/${cat.id}`}
+                />
+              ))}
             </div>
           ) : (
             <div className="text-center text-gray-500 py-8">No hay categorías todavía.</div>
@@ -149,9 +146,9 @@ export default function Home() {
         </section>
 
         {loading ? (
-          <section className="mt-16">
+          <section className="mt-12">
             <div className="flex items-center justify-between gap-4 mb-6">
-              <h2 className="text-2xl font-bold text-brand-black">
+              <h2 className="text-heading text-brand-black sm:text-heading-lg">
                 Productos populares
               </h2>
             </div>
@@ -159,14 +156,14 @@ export default function Home() {
           </section>
         ) : (
           popularProducts.length > 0 && (
-            <section className="mt-16">
+            <section className="mt-12">
               <div className="flex items-center justify-between gap-4 mb-6">
-                <h2 className="text-2xl font-bold text-brand-black">
+                <h2 className="text-heading text-brand-black sm:text-heading-lg">
                   Productos populares
                 </h2>
                 <Link
                   href="/buscar"
-                  className="shrink-0 px-4 py-2 rounded-lg border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
+                  className="shrink-0 px-4 py-2 rounded-control border border-brand-blue text-brand-blue text-sm font-medium hover:bg-brand-blue hover:text-white transition-colors"
                 >
                   Ver todos los productos →
                 </Link>
