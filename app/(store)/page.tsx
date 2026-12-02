@@ -129,8 +129,8 @@ export default function Home() {
           {loading ? (
             <CategoryGridSkeleton />
           ) : categories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-              {categories.map((cat) => (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-6">
+              {categories.map((cat, index) => (
                 <CategoryCard
                   key={cat.id}
                   name={cat.name}
@@ -142,6 +142,10 @@ export default function Home() {
                       : "/images/categories/cafeteras.png"
                   }
                   href={`/categoria/${cat.id}`}
+                  className={index % 5 === 0 ? "col-span-2" : ""}
+                  imageClassName={
+                    index % 5 === 0 ? "aspect-[2/1]" : "aspect-square"
+                  }
                 />
               ))}
             </div>

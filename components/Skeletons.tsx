@@ -73,13 +73,15 @@ interface CategoryGridSkeletonProps {
 export function CategoryGridSkeleton({ count = 6 }: CategoryGridSkeletonProps) {
   return (
     <div
-      className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-6"
       aria-hidden="true"
     >
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="aspect-square rounded-card bg-white shadow-card"
+          className={`rounded-card bg-white shadow-card ${
+            index % 5 === 0 ? "col-span-2 aspect-[2/1]" : "aspect-square"
+          }`}
         />
       ))}
     </div>

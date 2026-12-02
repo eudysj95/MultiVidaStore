@@ -7,13 +7,21 @@ interface CategoryCardProps {
   name: string;
   image: string;
   href: string;
+  className?: string;
+  imageClassName?: string;
 }
 
-export default function CategoryCard({ name, image, href }: CategoryCardProps) {
+export default function CategoryCard({
+  name,
+  image,
+  href,
+  className = "",
+  imageClassName = "aspect-square",
+}: CategoryCardProps) {
   return (
-    <Link href={href} className="block">
+    <Link href={href} className={`block ${className}`}>
       <div className="group h-full bg-white rounded-card overflow-hidden shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-300">
-        <div className="relative aspect-square overflow-hidden">
+        <div className={`relative overflow-hidden ${imageClassName}`}>
           <div className="absolute inset-4">
             <Image
               src={image}
