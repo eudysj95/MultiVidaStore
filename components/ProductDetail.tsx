@@ -132,7 +132,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
         <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="relative aspect-square bg-brand-bg rounded-2xl overflow-hidden border border-brand-blue/20 shadow-sm">
+          <div className="relative aspect-square bg-white rounded-card overflow-hidden shadow-card">
             <div className="absolute inset-0 flex items-center justify-center">
               <Image
                 src={imageSrc}
@@ -144,7 +144,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 flex flex-col">
+          <div className="bg-white rounded-card shadow-card p-6 sm:p-8 flex flex-col">
             {product.category && (
               <Link
                 href={`/categoria/${product.category.id}`}
@@ -153,7 +153,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
                 {product.category.name}
               </Link>
             )}
-            <h1 className="text-2xl sm:text-3xl font-bold text-brand-black mt-2">
+            <h1 className="text-title text-brand-black mt-2 sm:text-title-lg">
               {product.name}
             </h1>
             <p className="text-gray-600 mt-3 leading-relaxed">
@@ -214,7 +214,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
                   <button
                     onClick={handleAddToCart}
                     disabled={!product.is_active || product.stock <= 0}
-                    className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-lg hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 py-3 px-6 bg-brand-blue text-white text-center font-medium rounded-control hover:bg-brand-blue/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Agregar al carrito
                   </button>
@@ -223,7 +223,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-3 px-6 bg-brand-accent-green text-white text-center font-medium rounded-lg hover:bg-brand-accent-green/90 transition-colors"
+                  className="flex-1 py-3 px-6 bg-brand-whatsapp text-white text-center font-medium rounded-control hover:bg-brand-whatsapp-hover transition-colors"
                 >
                   Consultar por WhatsApp
                 </a>
@@ -231,7 +231,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="py-2.5 px-6 border border-brand-blue/30 text-brand-blue text-center text-sm font-medium rounded-lg hover:bg-brand-blue/5 transition-colors"
+                className="py-2.5 px-6 border border-brand-blue/30 text-brand-blue text-center text-sm font-medium rounded-control hover:bg-brand-blue/5 transition-colors"
                 aria-live="polite"
               >
                 {copied ? "¡Link copiado!" : "Copiar link del producto"}
@@ -242,7 +242,7 @@ export default function ProductDetail({ product, related }: ProductDetailProps) 
 
         {related.length > 0 && (
           <section className="mt-12">
-            <h2 className="text-xl font-bold text-brand-black mb-6">
+            <h2 className="text-heading text-brand-black mb-6 sm:text-heading-lg">
               También te puede interesar
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">

@@ -46,7 +46,7 @@ export default function PaymentSelection() {
               className="h-12 w-12 object-contain rounded-lg"
             />
           </div>
-          <h1 className="mt-6 text-3xl font-extrabold text-brand-black tracking-tight sm:text-4xl">
+          <h1 className="mt-6 text-display text-brand-black sm:text-display-lg">
             Elige tu forma de pago
           </h1>
           <p className="mt-2 text-gray-600">
@@ -61,7 +61,7 @@ export default function PaymentSelection() {
               <button
                 key={method}
                 onClick={() => select(method)}
-                className={`w-full flex items-center justify-between px-6 py-4 rounded-2xl border text-left shadow-sm transition-all hover:scale-[1.02] active:scale-95 ${color} text-white font-semibold`}
+                className={`w-full flex items-center justify-between px-6 py-4 rounded-card border text-left shadow-card transition-all hover:scale-[1.02] active:scale-95 ${color} text-white font-semibold`}
               >
                 <div>
                   <div className="text-sm">{label}</div>

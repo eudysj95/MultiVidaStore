@@ -79,7 +79,7 @@ export default function CartDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end"
+      className="fixed inset-0 z-[60] flex items-end justify-center"
       role="dialog"
       aria-modal="true"
       aria-label="Carrito de compras"
@@ -89,9 +89,9 @@ export default function CartDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-md bg-white rounded-t-3xl shadow-2xl p-6 flex flex-col gap-4">
+      <div className="relative z-10 w-full max-w-md bg-white rounded-t-card shadow-float p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-black">Carrito ({count})</h2>
+          <h2 className="text-heading text-brand-black">Carrito ({count})</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-brand-black"
@@ -119,7 +119,7 @@ export default function CartDrawer({
                   key={item.id}
                   className="flex gap-3 items-start"
                 >
-                  <div className="relative aspect-square w-16 h-16 flex-shrink-0 bg-brand-bg rounded-xl overflow-hidden">
+                  <div className="relative aspect-square w-16 h-16 flex-shrink-0 bg-brand-bg rounded-lg overflow-hidden">
                     <Image
                       src={item.image}
                       alt={item.name}
@@ -184,7 +184,7 @@ export default function CartDrawer({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleSend}
-                className="block w-full py-3 px-4 bg-brand-accent-green text-white text-center text-sm font-medium rounded-xl hover:bg-brand-accent-green/90 transition-colors"
+                className="block w-full py-3 px-4 bg-brand-whatsapp text-white text-center text-sm font-medium rounded-control hover:bg-brand-whatsapp-hover transition-colors"
               >
                 Enviar carrito por WhatsApp
               </a>
@@ -194,7 +194,7 @@ export default function CartDrawer({
                   clear();
                   onClose();
                 }}
-                className="block w-full py-2 px-4 text-center text-sm text-gray-500 border border-gray-200 rounded-xl hover:bg-gray-50 mt-2"
+                className="block w-full py-2 px-4 text-center text-sm text-gray-500 border border-gray-200 rounded-control hover:bg-gray-50 mt-2"
               >
                 Vaciar carrito
               </button>

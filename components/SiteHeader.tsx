@@ -34,11 +34,11 @@ function SearchForm({ className = "" }: { className?: string }) {
           defaultValue={query}
           placeholder="Buscar productos..."
           aria-label="Buscar productos"
-          className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-4 pr-24 text-sm text-brand-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
+          className="w-full rounded-control border border-gray-200 bg-white py-2.5 pl-4 pr-24 text-sm text-brand-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
         />
         <button
           type="submit"
-          className="absolute right-1 rounded-lg bg-brand-blue px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue/90"
+          className="absolute right-1 rounded-control bg-brand-blue px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue/90"
         >
           Buscar
         </button>

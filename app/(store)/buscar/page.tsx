@@ -182,7 +182,7 @@ export default function SearchPage() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-        <h1 className="text-2xl font-bold text-brand-black mt-4">
+        <h1 className="text-title text-brand-black mt-4">
           {query ? `Resultados para "${query}"` : "Todos los productos"}
           {activeCategoryName ? ` en ${activeCategoryName}` : ""}
         </h1>
@@ -221,7 +221,7 @@ export default function SearchPage() {
             <select
               value={sort}
               onChange={(event) => updateFilter("orden", event.target.value)}
-              className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
+              className="rounded-control border border-gray-200 bg-white px-3 py-1.5 text-sm text-brand-black focus:outline-none focus:ring-2 focus:ring-brand-blue/40"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -264,14 +264,14 @@ export default function SearchPage() {
                   <button
                     onClick={() => goToPage(page - 1)}
                     disabled={page <= 1}
-                    className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-3 py-2 rounded-control border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     Anterior
                   </button>
                   <button
                     onClick={() => goToPage(page + 1)}
                     disabled={page >= totalPages}
-                    className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="px-3 py-2 rounded-control border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     Siguiente
                   </button>

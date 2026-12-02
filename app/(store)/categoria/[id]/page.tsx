@@ -107,7 +107,7 @@ export default function CategoryPage() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-        <h1 className="text-2xl font-bold text-brand-black mb-6">
+        <h1 className="text-title text-brand-black mb-6">
           {loading ? "Cargando..." : category?.name || "Categoría"}
         </h1>
 
@@ -146,14 +146,14 @@ export default function CategoryPage() {
                 <button
                   onClick={() => goToPage(page - 1)}
                   disabled={page <= 1}
-                  className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-3 py-2 rounded-control border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Anterior
                 </button>
                 <button
                   onClick={() => goToPage(page + 1)}
                   disabled={page >= totalPages}
-                  className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-3 py-2 rounded-control border border-gray-200 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Siguiente
                 </button>
