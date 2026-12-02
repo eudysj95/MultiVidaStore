@@ -89,9 +89,18 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-brand-bg">
       <section className="w-full bg-brand-blue-dark px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-3xl rounded-2xl bg-white p-3 shadow-lg shadow-black/10 sm:p-5">
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-2xl bg-white p-3 shadow-lg shadow-black/10 sm:p-5">
             <HeroBanner />
+          </div>
+          <div className="mt-6 text-center">
+            <h1 className="text-display text-white sm:text-display-lg">
+              Electrodomésticos y tecnología al mejor precio
+            </h1>
+            <p className="mt-3 mx-auto max-w-2xl text-base text-white/80 sm:text-lg">
+              Precios en bolívares, dólares y Cashea. Tu compra se coordina
+              directamente por WhatsApp.
+            </p>
           </div>
         </div>
       </section>
