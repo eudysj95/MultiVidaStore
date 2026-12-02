@@ -13,6 +13,12 @@
   --brand-accent-red: #d90429;
   --brand-accent-green: #4caf50;
   --brand-accent-blue-royal: #1e3a8a;
+
+  /* Verde oficial de WhatsApp: unificado para TODA acción de WhatsApp
+     (CTAs, botón flotante, mensaje). No usar brand-accent-green para eso:
+     ese verde es el color de marca de Cashea (selector de pago). */
+  --brand-whatsapp: #25d366;
+  --brand-whatsapp-hover: #1fb855;
 }
 
 @theme inline {
@@ -26,12 +32,52 @@
   --color-brand-accent-red: var(--brand-accent-red);
   --color-brand-accent-green: var(--brand-accent-green);
   --color-brand-accent-blue-royal: var(--brand-accent-blue-royal);
+  --color-brand-whatsapp: var(--brand-whatsapp);
+  --color-brand-whatsapp-hover: var(--brand-whatsapp-hover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  /* Escala de radios (3 pasos): control (botones/inputs),
+     card (paneles/tarjetas), full (píldoras/círculos). */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+
+  /* Escala de elevación: reposo sutil, hover con lift, float para overlays. */
+  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  --shadow-card-hover: 0 12px 24px -8px rgb(15 23 42 / 0.12);
+  --shadow-float: 0 20px 45px -12px rgb(15 23 42 / 0.25);
+
+  /* Escala tipográfica: display (hero) > title (h1 de página)
+     > heading (h2 de sección). Body y captions usan la escala
+     base de Tailwind (text-sm / text-base / text-xs). */
+  --text-display: 2rem;
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.02em;
+
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-title--font-weight: 700;
+  --text-title-lg: 1.875rem;
+  --text-title-lg--line-height: 1.2;
+  --text-title-lg--font-weight: 700;
+
+  --text-heading: 1.25rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--font-weight: 700;
+  --text-heading-lg: 1.5rem;
+  --text-heading-lg--line-height: 1.25;
+  --text-heading-lg--font-weight: 700;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
 }
